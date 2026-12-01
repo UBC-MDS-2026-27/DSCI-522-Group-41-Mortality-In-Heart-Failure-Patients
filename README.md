@@ -67,7 +67,26 @@ docker compose pull
 
 The image is about 1.5 GB, so the first download can take a few minutes.
 
-### 4. Render the report
+### 4. Run the analysis scripts
+
+The analysis is divided into Python scripts that run sequentially inside the Docker container. Each script reads the output of the previous step and produces files required by the next step.
+
+#### 4a. Download the dataset
+
+The `download_data.py` script downloads the Heart Failure Clinical Records dataset from the UCI Machine Learning Repository and saves it in `data/raw/`.
+
+Run the following command from the project root:
+
+```bash
+docker compose run --rm analysis-env \
+  uv run python scripts/download_data.py \
+  --url https://archive.ics.uci.edu/ml/machine-learning-databases/00519/heart_failure_clinical_records_dataset.csv \
+  --write-to data/raw/heart_failure_clinical_records_dataset.csv
+```
+
+The remaining analysis scripts and their execution commands will be documented here as they are implemented.
+
+### 5. Render the report
 
 From the project folder, run:
 
@@ -79,7 +98,7 @@ This command starts the container, renders the report inside it and saves the
 result to `analysis/mortality_in_heart_failure_patients.html` in your project
 folder.
 
-### 5. Stopping the container
+### 6. Stopping the container
 
 The `--rm` flag in the command above removes the container as soon as the
 report finishes rendering, so there is nothing left to stop. If you instead
