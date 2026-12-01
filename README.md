@@ -69,22 +69,33 @@ The image is about 1.5 GB, so the first download can take a few minutes.
 
 ### 4. Run the analysis scripts
 
-The analysis is divided into Python scripts that run sequentially inside the Docker container. Each script reads the output of the previous step and produces files required by the next step.
+The analysis is divided into Python scripts that run in order inside the Docker container. Each script reads the files written by the previous step and saves the files needed by the next one. Run every command from the project folder. Each command is written on a single line so that it works in the macOS Terminal, Git Bash and Windows PowerShell.
 
 #### 4a. Download the dataset
 
-The `download_data.py` script downloads the Heart Failure Clinical Records dataset from the UCI Machine Learning Repository and saves it in `data/raw/`.
-
-Run the following command from the project root:
+The `download_data.py` script downloads the Heart Failure Clinical Records data set from the UCI Machine Learning Repository and saves it in `data/raw/`.
 
 ```bash
-docker compose run --rm analysis-env \
-  uv run python scripts/download_data.py \
-  --url https://archive.ics.uci.edu/ml/machine-learning-databases/00519/heart_failure_clinical_records_dataset.csv \
-  --write-to data/raw/heart_failure_clinical_records_dataset.csv
+docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://archive.ics.uci.edu/ml/machine-learning-databases/00519/heart_failure_clinical_records_dataset.csv --write-to data/raw/heart_failure_clinical_records_dataset.csv
 ```
 
-The remaining analysis scripts and their execution commands will be documented here as they are implemented.
+#### 4b. Clean and split the data
+
+The `clean_split_data.py` script reads the raw data, removes follow-up time from the predictors and splits the data into stratified training and test sets, which it saves in `data/processed/`. The `--seed` argument makes the split reproducible.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/clean_split_data.py --input data/raw/heart_failure_clinical_records_dataset.csv --train-output data/processed/train.csv --test-output data/processed/test.csv --seed 522
+```
+
+#### 4c. Explore the training data
+
+The `eda.py` script reads the training data and creates the exploratory figures and summary tables used in the report. It saves the figures as `.png` files in `results/figures/` and the tables as `.csv` files in `results/tables/`.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/eda.py --training-data data/processed/train.csv --plot-to results/figures --table-to results/tables
+```
+
+The remaining analysis scripts and their commands will be added here as they are implemented.
 
 ### 5. Render the report
 
@@ -100,8 +111,8 @@ folder.
 
 ### 6. Stopping the container
 
-The `--rm` flag in the command above removes the container as soon as the
-report finishes rendering, so there is nothing left to stop. If you instead
+The `--rm` flag in the commands above removes the container as soon as each
+step finishes, so there is nothing left to stop. If you instead
 started the container in the background with `docker compose up -d`, stop it
 with `docker compose down` when you are done.
 
