@@ -8,6 +8,7 @@ services:
     # name in lowercase, with the sha- tag your workflow pushed (not latest).
     # After that, the workflow updates the tag for you.
     image: itsluismario/dsci-522-group-41-mortality-in-heart-failure-patients:sha-cfc2135
+
     ports:
       # 2222 on your computer, 22 (ssh) in the container
       - "2222:22"
