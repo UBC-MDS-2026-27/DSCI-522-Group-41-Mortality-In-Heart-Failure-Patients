@@ -95,7 +95,16 @@ The `eda.py` script reads the training data and creates the exploratory figures 
 docker compose run --rm analysis-env uv run python scripts/eda.py --training-data data/processed/train.csv --plot-to results/figures --table-to results/tables
 ```
 
-The remaining analysis scripts and their commands will be added here as they are implemented.
+#### 4d. Train and evaluate the models
+
+The `fit_evaluate_model.py` script reads the processed training and test datasets, trains a logistic regression model and a dummy classifier, and evaluates their performance. It uses stratified five-fold cross-validation on the training data and evaluates the logistic regression model on the held-out test set. The script saves the cross-validation results, test evaluation metrics, and confusion matrix in the `results/` directory.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/fit_evaluate_model.py --train-input data/processed/train.csv --test-input data/processed/test.csv --output-dir results --seed 522
+```
+
+The script generates `results/cross_validation_results.csv`, `results/test_evaluation_results.csv`, `results/confusion_matrix.csv`, and `results/confusion_matrix.png`.
+
 
 ### 5. Render the report
 
