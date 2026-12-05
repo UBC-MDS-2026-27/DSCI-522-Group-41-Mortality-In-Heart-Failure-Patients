@@ -38,245 +38,58 @@ Each row represents one patient. The available variables are age, anaemia, creat
 
 # Methods
 
-## Python Libraries Import
-```{python}
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
-plot_color = "teal"
-```
 
+## Data Preparation
 
-## Data Import and Preparation
-```{python}
-from pathlib import Path
+The Heart Failure Clinical Records dataset was downloaded from the UCI Machine Learning Repository and saved in the project's `data/raw/` directory.
 
-# Define the dataset URL
-url = "https://archive.ics.uci.edu/ml/machine-learning-databases/00519/heart_failure_clinical_records_dataset.csv"
+The dataset was prepared using the project's data preparation script. We checked the required columns, inspected missing values and duplicate observations, and separated the predictors from the target variable.
 
-# Define the raw data directory
-raw_dir = Path("../data/raw")
+The target variable, `DEATH_EVENT`, indicates whether a patient died during the follow-up period. We excluded `time` from the predictors to prevent data leakage, since follow-up time is directly related to the outcome.
 
-# Create the directory if it doesn't exist
-raw_dir.mkdir(parents=True, exist_ok=True)
+We split the data into training (80%) and test (20%) sets using stratified sampling and a random seed of 522. This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in `data/processed/` for subsequent analysis.
 
-# Define the file path
-raw_file = raw_dir / "heart_failure_clinical_records_dataset.csv"
-
-# Download and save the raw dataset if it doesn't exist
-if not raw_file.exists():
-    df = pd.read_csv(url)
-    df.to_csv(raw_file, index=False)
-else:
-    df = pd.read_csv(raw_file)
-
-df.head()
-```
-
-
-## Data Inspection
-```{python}
-row_ncol=df.shape
-col_names=df.columns
-df_n_na=df.isna().sum()
-duplicates=df.duplicated().sum()
-print(f"The shape(rows and cols) of this df is of dimension: {row_ncol}")
-print(f"The features/attributes of this dataframe are : {col_names}")
-print(f"The sum of nulls per attributes/features of this dataframe are : {df_n_na}")
-print(f"The number of duplicate rows is: {duplicates}")
-df.info()
-df.describe()
-```
-
-
-## Inspect target Variable
-```{python}
-motaility_percentages=df["DEATH_EVENT"].value_counts(normalize=True)*100
-print(round(motaility_percentages,1))
-
-#Visualise the target distribution
-
-sns.countplot(data=df, x="DEATH_EVENT")
-
-plt.title("Distribution of Mortality Outcomes")
-plt.xlabel("Death Event (0 = Survived, 1 = Died)")
-plt.ylabel("Number of Patients")
-plt.xticks([0, 1], ["Survived", "Died"])
-plt.show()
-
-```
-
-Frome the visual above, the training data contains more patients who survived than died during the follow-up period. ~ 68% survived and 32% experienced a death event, indicating an imbalance in the target classes, with survival being the majority class. This is important for model evaluation because accuracy alone may not adequately capture how well the model identifies patients who died.
-
-## Data Splitting
-```{python}
-from sklearn.model_selection import train_test_split
-
-X = df.drop(columns=["DEATH_EVENT", "time"])
-y = df["DEATH_EVENT"]
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    stratify=y,
-    random_state=522
-)
-
-train_df = X_train.copy()
-train_df["DEATH_EVENT"] = y_train
-
-print("Training set:", X_train.shape)
-print("Testing set:", X_test.shape)
-
-```
-
-### Saving Processed Data
-
-We save the stratified training and test splits separately, with `DEATH_EVENT` as the outcome and follow-up time excluded. Feature scaling is fitted within the model pipeline during training.
-
-```{python}
-processed_dir = raw_dir.parent / "processed"
-processed_dir.mkdir(parents=True, exist_ok=True)
-
-test_df = X_test.copy()
-test_df["DEATH_EVENT"] = y_test
-
-train_df.to_csv(processed_dir / "train.csv", index=False)
-test_df.to_csv(processed_dir / "test.csv", index=False)
-```
 
 ## Exploratory Data Analysis : Understanding the Patients Demographics
 
+### Mortality Outcome Distribution
+
+![Fig 1: Distribution of Mortality Outcomes](../results/figures/target_distribution.png)
+
 ### Reviewing Outliers and Reason for Not Ignoring Them
 
-```{python}
-# Boxplot for creatinine phosphokinase (CPK)
-plt.figure(figsize=(7, 4))
-sns.boxplot(data=train_df, x="creatinine_phosphokinase", color=plot_color)
+![Fig 2: Distribution of Creatinine Phosphokinase (CPK)](../results/figures/cpk_boxplot.png)
 
-plt.title("Distribution of Creatinine Phosphokinase (CPK)")
-plt.xlabel("Creatinine Phosphokinase")
-plt.tight_layout()
-plt.show()
-```
-
-## Boxplot for platelets
-```{python}
-plt.figure(figsize=(7, 4))
-sns.boxplot(data=train_df, x="platelets", color=plot_color)
-
-plt.title("Distribution of Platelet Counts")
-plt.xlabel("Platelets")
-plt.tight_layout()
-plt.show()
-```
+![Fig 3: Distribution of Platelet Counts](../results/figures/platelets_boxplot.png)
 
 The two boxplots of creatinine phosphokinase (CPK) and platelet counts revealed extreme values in both variables. These observations were retained in the dataset because they may represent genuine clinical measurements rather than data errors. Removing them without clinical justification could result in the loss of meaningful information. We therefore acknowledge these extreme values and retain them for subsequent analysis.
 
 ### Heart Failure Patients Distribution by Age
-```{python}
-plt.figure(figsize=(7, 4))
 
-sns.histplot(data=train_df, x="age", bins=15,color=plot_color)
-
-plt.title("Age Distribution of Heart Failure Patients")
-plt.xlabel("Age (years)")
-plt.ylabel("Number of Patients")
-
-plt.tight_layout()
-plt.show()
-
-```
+![Fig 4: Age Distribution of Heart Failure Patients](../results/figures/age_distribution.png)
 
 The age distribution shows that patients are predominantly between approximately 50 and 75 years old, with the highest concentration around 60–65 years. The distribution is weighted toward older adults, with relatively few patients above 80, which is consistent with heart failure being more common in older populations.
 
 ### Heart Failure Patients distribution by sex
-```{python}
 
-plt.figure(figsize=(7, 4))
-
-sns.countplot(data=train_df, x="sex",color=plot_color)
-
-plt.title("Distribution of Patients by Sex")
-plt.xlabel("Sex (0 = Female, 1 = Male)")
-plt.ylabel("Number of Patients")
-plt.xticks([0, 1], ["Female", "Male"])
-
-plt.tight_layout()
-plt.show()
-
-```
+![Fig 5:Distribution of Patients by Sex](../results/figures/sex_distribution.png)
 
 The training data contains more male patients (approximately 158) than female patients (approximately 81), meaning males make up the larger proportion of the dataset. This imbalance in sex representation is important to consider when examining mortality patterns, as differences in outcomes between sexes may partly reflect differences in group sizes.
 
 ### Mortality by Age
-```{python}
-plt.figure(figsize=(7, 4))
-
-sns.boxplot(data=train_df, x="DEATH_EVENT", y="age",color=plot_color)
-
-plt.title("Age Distribution by Mortality Outcome")
-plt.xlabel("Mortality Outcome")
-plt.ylabel("Age (years)")
-plt.xticks([0, 1], ["Survived", "Died"])
-
-plt.tight_layout()
-plt.show()
-
-```
+![Fig 6: Age Distribution by Mortality Outcome](../results/figures/age_by_mortality.png)
 
 The median age of patients who died was slightly higher (approximately 62 years) than those who survived (60 years), and the patients who died also showed a wider age distribution. This suggests that older age may be associated with mortality in our dataset, although the overlap between the groups indicates that age alone may not distinguish mortality outcomes.
 
 ### Mortality by sex
-```{python}
-mortality_by_sex = (
-    train_df.groupby("sex")["DEATH_EVENT"]
-    .mean()
-    .reset_index()
-)
-plt.figure(figsize=(7, 4))
-sns.barplot(data=mortality_by_sex, x="sex", y="DEATH_EVENT",color=plot_color)
 
-plt.title("Mortality Proportion by Sex")
-plt.xlabel("Sex (0 = Female, 1 = Male)")
-plt.ylabel("Proportion Who Died")
-plt.xticks([0, 1], ["Female", "Male"])
-
-plt.tight_layout()
-plt.show()
-```
+![Fig 7: Mortality Proportion by Sex](../results/figures/mortality_by_sex.png)
 
 The mortality proportions are very similar between females (approximately 33%) and males (approximately 32%), suggesting that mortality rates do not differ substantially by sex in our training data. Despite males being more numerous in the dataset, the proportion of deaths within each sex is comparable, indicating that sex alone may have limited ability to distinguish mortality outcomes.
 
 ### Mortality by the levels of High Blood Pressure
-```{python}
-mortality_by_bp = (
-    train_df.groupby("high_blood_pressure")["DEATH_EVENT"]
-    .mean()
-    .reset_index()
-)
 
-plt.figure(figsize=(7, 4))
-
-sns.barplot(
-    data=mortality_by_bp,
-    x="high_blood_pressure",
-    y="DEATH_EVENT",
-    color=plot_color
-)
-
-plt.title("Mortality Proportion by High Blood Pressure Status")
-plt.xlabel("High Blood Pressure (0 = No, 1 = Yes)")
-plt.ylabel("Proportion Who Died")
-plt.xticks([0, 1], ["No", "Yes"])
-
-plt.tight_layout()
-plt.show()
-
-```
-
+![ Fig 8: Mortality Proportion by High Blood Pressure Status](../results/figures/mortality_by_bp.png)
 Patients with recorded high blood pressure had a higher mortality proportion (approximately 40%) than those without high blood pressure (approximately 28%). Suggesting a potential association between high blood pressure and mortality in our training data, although the difference alone does not establish that high blood pressure causes increased mortality.
 
 ## Model Development
@@ -285,35 +98,11 @@ Patients with recorded high blood pressure had a higher mortality proportion (ap
 
 We first use a Dummy Classifier as a baseline to evaluate whether our classification model performs better than simply predicting the majority class.
 
-```{python}
-from sklearn.dummy import DummyClassifier
-
-dummy_model = DummyClassifier(strategy="most_frequent")
-
-dummy_model.fit(X_train, y_train)
-
-dummy_pred = dummy_model.predict(X_test)
-```
-
 
 ### Logistic Regression
 
 We use logistic regression as a starting point because it is a standard model for predicting binary outcomes, such as mortality, from clinical measurements. We chose a simple model because our training set has only 239 observations, and a more complex model would be more likely to overfit. Finally, StandardScaler is applied to standardize the features before model training.
 
-```{python}
-from sklearn.linear_model import LogisticRegression
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import make_pipeline
-
-logistic_model = make_pipeline(
-    StandardScaler(),
-    LogisticRegression(max_iter=1000, random_state=522)
-)
-
-logistic_model.fit(X_train, y_train)
-
-logistic_pred = logistic_model.predict(X_test)
-```
 
 ## Model Evaluation
 We evaluate the Dummy Classifier and Logistic Regression using stratified 5-fold cross-validation on the training data. We compare accuracy, recall, and F1-score to assess their predictive performance.
@@ -321,82 +110,49 @@ We evaluate the Dummy Classifier and Logistic Regression using stratified 5-fold
 - **Accuracy** measures the proportion of all predictions that are correct. It gives an overall comparison with the baseline, but the baseline can score reasonably well by always predicting survival because survivors are the majority.
 - **Recall** measures the proportion of observed deaths that the model correctly identifies. Low recall means the model misses many patients who died during follow-up.
 - **F1-score** is the harmonic mean of precision and recall for the death class. It rewards identifying more observed deaths while also accounting for false positives, which reduce precision.
+- **Precision** measures the proportion of patients predicted to die who actually died.
+- **ROC-AUC** measures how well the model distinguishes between patients who died and those who survived across different classification thresholds.
 
-```{python}
-from sklearn.model_selection import StratifiedKFold, cross_validate
-import pandas as pd
-
-cv = StratifiedKFold(
-    n_splits=5,
-    shuffle=True,
-    random_state=522
-)
-
-models = {
-    "Dummy Classifier": dummy_model,
-    "Logistic Regression": logistic_model
-}
-
-results = []
-
-for name, model in models.items():
-    scores = cross_validate(
-        model,
-        X_train,
-        y_train,
-        cv=cv,
-        scoring=["accuracy", "recall", "f1"]
-    )
-
-    results.append({
-        "Model": name,
-        "Accuracy": scores["test_accuracy"].mean(),
-        "Recall": scores["test_recall"].mean(),
-        "F1-score": scores["test_f1"].mean()
-    })
-
-results_df = pd.DataFrame(results)
-
-print(results_df.round(3).to_string(index=False))
-```
 
 ### Final Test Evaluation
 
 After comparing the models using cross-validation, we evaluate Logistic Regression on the held-out test set.
 
-```{python}
-from sklearn.metrics import accuracy_score, recall_score, f1_score, confusion_matrix
 
-test_pred = logistic_model.predict(X_test)
-
-print("Test Accuracy:", round(accuracy_score(y_test, test_pred), 3))
-print("Test Recall:", round(recall_score(y_test, test_pred), 3))
-print("Test F1-score:", round(f1_score(y_test, test_pred), 3))
-
-print("\nConfusion Matrix:")
-print(confusion_matrix(y_test, test_pred))
-```
 # Results
 
 ## Classification Results
 
+### Cross-validation Results
+
+The following table presents the mean 5-fold cross-validation performance of the Dummy Classifier and Logistic Regression.
+
+
 ```{python}
 #| label: tbl-cv
 #| tbl-cap: "Mean 5-fold cross-validation scores on the training set."
-results_df.round(3)
+
+import pandas as pd
+
+cv_results = pd.read_csv("../results/cross_validation_results.csv")
+cv_results
 ```
 
+### Test-set Evaluation
+
+The following table presents the final Logistic Regression performance on the held-out test set.
+
 ```{python}
-#| label: fig-confusion
-#| fig-cap: "Confusion matrix of the logistic regression model on the test set."
-from sklearn.metrics import ConfusionMatrixDisplay
-ConfusionMatrixDisplay.from_predictions(
-    y_test, test_pred, display_labels=["Survived", "Died"], colorbar=False
-)
-plt.xlabel("Predicted outcome")
-plt.ylabel("Actual outcome")
-plt.show()
+test_results = pd.read_csv("../results/test_evaluation_results.csv")
+test_results
 ```
+
+### Confusion Matrix
+
+The confusion matrix shows the number of correct and incorrect predictions made by Logistic Regression on the test set.
+
+![Fig 9: Confusion matrix of the logistic regression model on the test set](../results/confusion_matrix.png){#fig-confusion}
+
 
 We first compared a baseline Dummy Classifier with Logistic Regression using stratified 5-fold cross-validation on the training set (@tbl-cv). Logistic Regression achieved a mean accuracy of 74.9%, recall of 44.4% and F1-score of 0.530. The Dummy Classifier, which always predicts survival, achieved 67.8% accuracy but a recall and F1-score of zero, because it never identifies a death.
 
