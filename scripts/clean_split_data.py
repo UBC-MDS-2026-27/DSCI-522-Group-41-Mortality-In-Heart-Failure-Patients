@@ -10,7 +10,7 @@ import click
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from validate_data import (
+from validation import (
     check_file_format,
     validate_raw_data,
     validate_train_correlations,
@@ -58,17 +58,6 @@ def main(input_path: Path, train_output: Path, test_output: Path, seed: int):
 
     # Checks 2-9: validate the raw data
     df = validate_raw_data(df)
-
-    # Check required columns
-    required_columns = {"DEATH_EVENT", "time"}
-    missing_columns = required_columns - set(df.columns)
-
-    if missing_columns:
-        raise ValueError(f"Missing required columns: {missing_columns}")
-
-    # Inspect data quality without changing existing observations
-    print(f"Missing values: {df.isna().sum().sum()}")
-    print(f"Duplicate rows: {df.duplicated().sum()}")
 
     # Remove target and follow-up time from predictors
     X = df.drop(columns=["DEATH_EVENT", "time"])
