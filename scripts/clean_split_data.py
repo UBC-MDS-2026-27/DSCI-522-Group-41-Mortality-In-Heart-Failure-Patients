@@ -10,6 +10,12 @@ import click
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+from validate_data import (
+    check_file_format,
+    validate_raw_data,
+    validate_train_correlations,
+)
+
 
 @click.command()
 @click.option(
@@ -44,8 +50,14 @@ from sklearn.model_selection import train_test_split
 def main(input_path: Path, train_output: Path, test_output: Path, seed: int):
     """Prepare and split the heart failure dataset."""
 
+    # Check 1: file format, before reading the file
+    check_file_format(input_path)
+
     # Load the raw dataset
     df = pd.read_csv(input_path)
+
+    # Checks 2-9: validate the raw data
+    df = validate_raw_data(df)
 
     # Check required columns
     required_columns = {"DEATH_EVENT", "time"}
@@ -74,6 +86,9 @@ def main(input_path: Path, train_output: Path, test_output: Path, seed: int):
     # Combine predictors and target
     train_df = X_train.copy()
     train_df["DEATH_EVENT"] = y_train
+
+    # Checks 10-11: correlations on the training data only
+    validate_train_correlations(train_df)
 
     test_df = X_test.copy()
     test_df["DEATH_EVENT"] = y_test
