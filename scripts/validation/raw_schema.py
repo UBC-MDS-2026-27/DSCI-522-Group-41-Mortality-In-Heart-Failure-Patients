@@ -121,6 +121,7 @@ TABLE_CHECKS = [
     pa.Check(
         no_empty_rows,
         error="Check 3 failed: empty observation (all values missing)",
+        ignore_na=False,  # by default pandera skips all-missing rows
     ),
     pa.Check(
         missingness_below_threshold,
