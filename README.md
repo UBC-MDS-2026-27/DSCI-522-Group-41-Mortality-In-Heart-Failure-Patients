@@ -79,9 +79,9 @@ The `download_data.py` script downloads the Heart Failure Clinical Records data 
 docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://archive.ics.uci.edu/ml/machine-learning-databases/00519/heart_failure_clinical_records_dataset.csv --write-to data/raw/heart_failure_clinical_records_dataset.csv
 ```
 
-#### 4b. Clean and split the data
+#### 4b. Validate, clean and split the data
 
-The `clean_split_data.py` script reads the raw data, removes follow-up time from the predictors and splits the data into stratified training and test sets, which it saves in `data/processed/`. The `--seed` argument makes the split reproducible.
+The `clean_split_data.py` script reads the raw data and validates it with pandera before using it. It stops with an error if the file format, column names, data types, value ranges, categories, missing values, duplicate rows or share of deaths are not as expected. It then removes follow-up time from the predictors and splits the data into stratified training and test sets, which it saves in `data/processed/`. After the split, it prints a warning if any features are unusually correlated with the target or with each other in the training data. The `--seed` argument makes the split reproducible.
 
 ```bash
 docker compose run --rm analysis-env uv run python scripts/clean_split_data.py --input data/raw/heart_failure_clinical_records_dataset.csv --train-output data/processed/train.csv --test-output data/processed/test.csv --seed 522
