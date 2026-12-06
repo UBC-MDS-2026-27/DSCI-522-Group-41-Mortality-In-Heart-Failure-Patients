@@ -54,43 +54,46 @@ We split the data into training (80%) and test (20%) sets using stratified sampl
 
 ### Mortality Outcome Distribution
 
-![Fig 1: Distribution of Mortality Outcomes](../results/figures/target_distribution.png)
+![Distribution of Mortality Outcomes](../results/figures/target_distribution.png){#fig-target}
+
+About one third of the patients in the training set died (@fig-target).
 
 ### Reviewing Outliers and Reason for Not Ignoring Them
 
-![Fig 2: Distribution of Creatinine Phosphokinase (CPK)](../results/figures/cpk_boxplot.png)
+![Distribution of Creatinine Phosphokinase (CPK)](../results/figures/cpk_boxplot.png){#fig-cpk}
 
-![Fig 3: Distribution of Platelet Counts](../results/figures/platelets_boxplot.png)
+![Distribution of Platelet Counts](../results/figures/platelets_boxplot.png){#fig-platelets}
 
-The two boxplots of creatinine phosphokinase (CPK) and platelet counts revealed extreme values in both variables. These observations were retained in the dataset because they may represent genuine clinical measurements rather than data errors. Removing them without clinical justification could result in the loss of meaningful information. We therefore acknowledge these extreme values and retain them for subsequent analysis.
+The two boxplots (@fig-cpk and @fig-platelets) revealed extreme values in both creatinine phosphokinase (CPK) and platelet counts. These observations were retained in the dataset because they may represent genuine clinical measurements rather than data errors. Removing them without clinical justification could result in the loss of meaningful information. We therefore acknowledge these extreme values and retain them for subsequent analysis.
 
 ### Heart Failure Patients Distribution by Age
 
-![Fig 4: Age Distribution of Heart Failure Patients](../results/figures/age_distribution.png)
+![Age Distribution of Heart Failure Patients](../results/figures/age_distribution.png){#fig-age}
 
-The age distribution shows that patients are predominantly between approximately 50 and 75 years old, with the highest concentration around 60–65 years. The distribution is weighted toward older adults, with relatively few patients above 80, which is consistent with heart failure being more common in older populations.
+@fig-age shows that patients are predominantly between approximately 50 and 75 years old, with the highest concentration around 60–65 years. The distribution is weighted toward older adults, with relatively few patients above 80, which is consistent with heart failure being more common in older populations.
 
 ### Heart Failure Patients distribution by sex
 
-![Fig 5:Distribution of Patients by Sex](../results/figures/sex_distribution.png)
+![Distribution of Patients by Sex](../results/figures/sex_distribution.png){#fig-sex}
 
-The training data contains more male patients (approximately 158) than female patients (approximately 81), meaning males make up the larger proportion of the dataset. This imbalance in sex representation is important to consider when examining mortality patterns, as differences in outcomes between sexes may partly reflect differences in group sizes.
+The training data contains more male patients (approximately 158) than female patients (approximately 81) (@fig-sex), meaning males make up the larger proportion of the dataset. This imbalance in sex representation is important to consider when examining mortality patterns, as differences in outcomes between sexes may partly reflect differences in group sizes.
 
 ### Mortality by Age
-![Fig 6: Age Distribution by Mortality Outcome](../results/figures/age_by_mortality.png)
+![Age Distribution by Mortality Outcome](../results/figures/age_by_mortality.png){#fig-age-mortality}
 
-The median age of patients who died was slightly higher (approximately 62 years) than those who survived (60 years), and the patients who died also showed a wider age distribution. This suggests that older age may be associated with mortality in our dataset, although the overlap between the groups indicates that age alone may not distinguish mortality outcomes.
+The median age of patients who died was slightly higher (approximately 62 years) than those who survived (60 years) (@fig-age-mortality), and the patients who died also showed a wider age distribution. This suggests that older age may be associated with mortality in our dataset, although the overlap between the groups indicates that age alone may not distinguish mortality outcomes.
 
 ### Mortality by sex
 
-![Fig 7: Mortality Proportion by Sex](../results/figures/mortality_by_sex.png)
+![Mortality Proportion by Sex](../results/figures/mortality_by_sex.png){#fig-mortality-sex}
 
-The mortality proportions are very similar between females (approximately 33%) and males (approximately 32%), suggesting that mortality rates do not differ substantially by sex in our training data. Despite males being more numerous in the dataset, the proportion of deaths within each sex is comparable, indicating that sex alone may have limited ability to distinguish mortality outcomes.
+The mortality proportions are very similar between females (approximately 33%) and males (approximately 32%) (@fig-mortality-sex), suggesting that mortality rates do not differ substantially by sex in our training data. Despite males being more numerous in the dataset, the proportion of deaths within each sex is comparable, indicating that sex alone may have limited ability to distinguish mortality outcomes.
 
 ### Mortality by the levels of High Blood Pressure
 
-![ Fig 8: Mortality Proportion by High Blood Pressure Status](../results/figures/mortality_by_bp.png)
-Patients with recorded high blood pressure had a higher mortality proportion (approximately 40%) than those without high blood pressure (approximately 28%). Suggesting a potential association between high blood pressure and mortality in our training data, although the difference alone does not establish that high blood pressure causes increased mortality.
+![Mortality Proportion by High Blood Pressure Status](../results/figures/mortality_by_bp.png){#fig-mortality-bp}
+
+Patients with recorded high blood pressure had a higher mortality proportion (approximately 40%) than those without high blood pressure (approximately 28%) (@fig-mortality-bp), suggesting a potential association between high blood pressure and mortality in our training data, although the difference alone does not establish that high blood pressure causes increased mortality.
 
 ## Model Development
 
@@ -98,13 +101,13 @@ Patients with recorded high blood pressure had a higher mortality proportion (ap
 
 We first use a Dummy Classifier as a baseline to evaluate whether our classification model performs better than simply predicting the majority class.
 
-
 ### Logistic Regression
 
 We use logistic regression as a starting point because it is a standard model for predicting binary outcomes, such as mortality, from clinical measurements. We chose a simple model because our training set has only 239 observations, and a more complex model would be more likely to overfit. Finally, StandardScaler is applied to standardize the features before model training.
 
 
 ## Model Evaluation
+
 We evaluate the Dummy Classifier and Logistic Regression using stratified 5-fold cross-validation on the training data. We compare accuracy, recall, and F1-score to assess their predictive performance.
 
 - **Accuracy** measures the proportion of all predictions that are correct. It gives an overall comparison with the baseline, but the baseline can score reasonably well by always predicting survival because survivors are the majority.
@@ -143,6 +146,8 @@ cv_results
 The following table presents the final Logistic Regression performance on the held-out test set.
 
 ```{python}
+#| label: tbl-test
+#| tbl-cap: "Logistic Regression performance on the held-out test set."
 test_results = pd.read_csv("../results/test_evaluation_results.csv")
 test_results
 ```
@@ -156,7 +161,7 @@ The confusion matrix shows the number of correct and incorrect predictions made 
 
 We first compared a baseline Dummy Classifier with Logistic Regression using stratified 5-fold cross-validation on the training set (@tbl-cv). Logistic Regression achieved a mean accuracy of 74.9%, recall of 44.4% and F1-score of 0.530. The Dummy Classifier, which always predicts survival, achieved 67.8% accuracy but a recall and F1-score of zero, because it never identifies a death.
 
-On the held-out test set, Logistic Regression achieved an accuracy of 73.3%, recall of 42.1% and F1-score of 0.500. As shown in @fig-confusion, the model correctly identified 8 of the 19 patients who died, but missed the other 11. It also flagged 5 patients who survived as at risk of death, so of the 13 patients the model flagged, 8 actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.
+On the held-out test set (@tbl-test), Logistic Regression achieved an accuracy of 73.3%, recall of 42.1% and F1-score of 0.500. As shown in @fig-confusion, the model correctly identified 8 of the 19 patients who died, but missed the other 11. It also flagged 5 patients who survived as at risk of death, so of the 13 patients the model flagged, 8 actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.
 
 # Discussion
 
