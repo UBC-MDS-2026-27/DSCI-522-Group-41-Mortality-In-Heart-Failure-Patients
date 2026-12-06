@@ -313,6 +313,15 @@ To maintain consistency and reproducibility:
 - Ensure that visualizations and reported results accurately represent the data.
 - Explain analytical decisions clearly and avoid unsupported conclusions.
 - Preserve reproducibility by documenting changes to the analysis and dependencies.
+- Format the Python code with black before opening a pull request. To check
+  the style without changing any files, run:
+
+  ```bash
+  docker compose run --rm analysis-env uv run black --check scripts tests
+  ```
+
+  If black reports that a file would be reformatted, run the same command
+  without `--check` to fix it.
 
 ## 8. AI Usage Policy
 
