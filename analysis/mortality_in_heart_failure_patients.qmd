@@ -151,7 +151,7 @@ test_results
 
 The confusion matrix shows the number of correct and incorrect predictions made by Logistic Regression on the test set.
 
-![Fig 9: Confusion matrix of the logistic regression model on the test set](../results/confusion_matrix.png){#fig-confusion}
+![Confusion matrix of the logistic regression model on the test set](../results/confusion_matrix.png){#fig-confusion}
 
 
 We first compared a baseline Dummy Classifier with Logistic Regression using stratified 5-fold cross-validation on the training set (@tbl-cv). Logistic Regression achieved a mean accuracy of 74.9%, recall of 44.4% and F1-score of 0.530. The Dummy Classifier, which always predicts survival, achieved 67.8% accuracy but a recall and F1-score of zero, because it never identifies a death.
