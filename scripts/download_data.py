@@ -1,4 +1,3 @@
-
 """
 Download the Heart Failure Clinical Records dataset
 from the UCI Machine Learning Repository.
@@ -14,16 +13,12 @@ from pathlib import Path
 
 
 @click.command()
-@click.option(
-    "--url",
-    required=True,
-    help="URL of the dataset to download."
-)
+@click.option("--url", required=True, help="URL of the dataset to download.")
 @click.option(
     "--write-to",
     required=True,
     type=click.Path(path_type=Path),
-    help="Output path for the downloaded CSV file."
+    help="Output path for the downloaded CSV file.",
 )
 def main(url, write_to):
     """Download the dataset and save it as a CSV file."""
