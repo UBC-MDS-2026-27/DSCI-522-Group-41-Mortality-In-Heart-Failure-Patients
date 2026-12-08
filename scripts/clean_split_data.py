@@ -4,17 +4,25 @@ Read the raw CSV file, remove follow-up time from the predictors,
 and save stratified training and test datasets.
 """
 
+import os
+import sys
 from pathlib import Path
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
 import click
 import pandas as pd
-from sklearn.model_selection import train_test_split
 
+
+from src.split_data import split_data
 from validation import (
     check_file_format,
     validate_raw_data,
     validate_train_correlations,
 )
+
+
+
 
 
 @click.command()
@@ -59,16 +67,11 @@ def main(input_path: Path, train_output: Path, test_output: Path, seed: int):
     # Checks 2-9: validate the raw data
     df = validate_raw_data(df)
 
-    # Remove target and follow-up time from predictors
-    X = df.drop(columns=["DEATH_EVENT", "time"])
-    y = df["DEATH_EVENT"]
-
-    # Stratified 80/20 train-test split
-    X_train, X_test, y_train, y_test = train_test_split(
-        X,
-        y,
+    # Split the dataset into stratified training and test sets.
+    # The function excludes DEATH_EVENT and time from predictors.
+    X_train, X_test, y_train, y_test = split_data(
+        df,
         test_size=0.2,
-        stratify=y,
         random_state=seed,
     )
 
