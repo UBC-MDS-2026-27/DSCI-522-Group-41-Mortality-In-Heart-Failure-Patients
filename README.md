@@ -145,6 +145,12 @@ for the full text.
 
 ## Use of generative AI
 
-We used Claude to help draft the structure of this README. All AI suggestions
-were reviewed, edited and approved by team members, who remain responsible for
-the final content. 
+We used Claude (Anthropic) to assist with drafting and organizing the initial structure of this README. Specifically, we used it to:
+
+- Suggest an initial README outline and section organization.
+- Improve the clarity and wording of selected descriptions.
+- Suggest ways to organize the project setup instructions and explain the workflow.
+
+The team reviewed the suggestions, made edits, and verified the final content against the actual project structure and implementation. Claude was used as a writing assistant; decisions about the project, its methodology, and its implementation were made by team members.
+
+All team members remain responsible for the accuracy and final content of this README
