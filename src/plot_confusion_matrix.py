@@ -1,4 +1,3 @@
-
 """Create a confusion matrix visualization for a binary classifier."""
 
 from pathlib import Path

@@ -36,6 +36,7 @@ from sklearn.preprocessing import StandardScaler
 
 from src.plot_confusion_matrix import plot_confusion_matrix
 
+
 @click.command()
 @click.option(
     "--train-input",

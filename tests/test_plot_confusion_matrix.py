@@ -1,4 +1,3 @@
-
 """Tests for the confusion matrix plotting function."""
 
 import pandas as pd
