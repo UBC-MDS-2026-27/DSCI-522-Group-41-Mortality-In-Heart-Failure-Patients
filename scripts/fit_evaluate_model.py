@@ -18,17 +18,23 @@ from pathlib import Path
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
 import click
-import matplotlib.pyplot as plt
 import pandas as pd
-import seaborn as sns
 
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import confusion_matrix
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from src.plot_confusion_matrix import plot_confusion_matrix
 from src.evaluate_model import evaluate_model
 
 
@@ -174,29 +180,8 @@ def main(train_input, test_input, output_dir, seed):
     # Save confusion matrix as CSV
     cm_df.to_csv(output_dir / "confusion_matrix.csv")
 
-    # Plot confusion matrix
-    plt.figure(figsize=(6, 4))
-
-    sns.heatmap(
-        cm_df,
-        annot=True,
-        fmt="d",
-        cmap="Blues",
-    )
-
-    plt.title("Logistic Regression Confusion Matrix")
-    plt.xlabel("Predicted Outcome")
-    plt.ylabel("Actual Outcome")
-    plt.tight_layout()
-
-    # Save confusion matrix as PNG
-    plt.savefig(
-        output_dir / "confusion_matrix.png",
-        dpi=300,
-        bbox_inches="tight",
-    )
-
-    plt.close()
+    # Plot and save confusion matrix
+    plot_confusion_matrix(cm_df, output_dir / "confusion_matrix.png")
 
     click.echo("Confusion matrix saved successfully.")
 
