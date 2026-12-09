@@ -103,8 +103,9 @@ We first use a Dummy Classifier as a baseline to evaluate whether our classifica
 
 ### Logistic Regression
 
-We use logistic regression as a starting point because it is a standard model for predicting binary outcomes, such as mortality, from clinical measurements. We chose a simple model because our training set has only 239 observations, and a more complex model would be more likely to overfit. Finally, StandardScaler is applied to standardize the features before model training.
+We use logistic regression as a starting point because it is a standard model for predicting binary outcomes, such as mortality, from clinical measurements. We chose a simple model because our training set has only 239 observations, and a more complex model would be more likely to overfit. 
 
+Finally, we standardize all 11 predictors with StandardScaler before training the model, so that each feature has a mean of 0 and a standard deviation of 1. This is necessary because the predictors are on very different scales (for example, platelets are in the hundreds of thousands, while serum creatinine is around 1), and logistic regression is sensitive to the scale of its features. We apply the scaler to every predictor, including the binary ones, because we use a single scaler for the whole feature set. To prevent data leakage, we combine the scaler and the logistic regression in a single pipeline. During cross-validation, the scaler is fitted only on the training folds and then applied to the validation fold. In the same way, for the final evaluation, the scaler is fitted on the training set only and then applied to the test set.
 
 ## Model Evaluation
 
