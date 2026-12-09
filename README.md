@@ -128,6 +128,15 @@ with `docker compose down` when you are done.
 If you want to change the analysis or work inside the container, see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Running the tests
+
+The `tests/` folder contains unit tests for the data validation checks and the
+model functions. From the project folder, run:
+
+```bash
+docker compose run --rm analysis-env uv run pytest
+```
+
 ## Dependencies
 
 The analysis runs in a Docker image published on
