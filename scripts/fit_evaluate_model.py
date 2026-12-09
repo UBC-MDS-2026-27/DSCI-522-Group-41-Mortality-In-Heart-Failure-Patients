@@ -11,7 +11,11 @@ Arguments:
     --seed: Random seed for reproducibility.
 """
 
+import os
+import sys
 from pathlib import Path
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
 import click
 import matplotlib.pyplot as plt
@@ -20,17 +24,12 @@ import seaborn as sns
 
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (
-    accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
-    roc_auc_score,
-    confusion_matrix,
-)
+from sklearn.metrics import confusion_matrix
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+
+from src.evaluate_model import evaluate_model
 
 
 @click.command()
@@ -142,18 +141,12 @@ def main(train_input, test_input, output_dir, seed):
     click.echo("Cross-validation results saved successfully.")
 
     # Evaluate logistic regression on the test dataset
-    test_pred = logistic_model.predict(X_test)
-    test_prob = logistic_model.predict_proba(X_test)[:, 1]
-
-    # Calculate test evaluation metrics
-    test_metrics = {
-        "Model": "Logistic Regression",
-        "Accuracy": accuracy_score(y_test, test_pred),
-        "Precision": precision_score(y_test, test_pred, zero_division=0),
-        "Recall": recall_score(y_test, test_pred, zero_division=0),
-        "F1-score": f1_score(y_test, test_pred, zero_division=0),
-        "ROC-AUC": roc_auc_score(y_test, test_prob),
-    }
+    test_metrics = evaluate_model(
+        logistic_model,
+        X_test,
+        y_test,
+        model_name="Logistic Regression",
+    )
 
     # Convert metrics into a DataFrame
     test_results_df = pd.DataFrame([test_metrics])
@@ -168,6 +161,7 @@ def main(train_input, test_input, output_dir, seed):
     )
 
     # Generate confusion matrix
+    test_pred = logistic_model.predict(X_test)
     cm = confusion_matrix(y_test, test_pred)
 
     # Create a DataFrame for the confusion matrix
