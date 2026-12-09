@@ -22,9 +22,6 @@ from validation import (
 )
 
 
-
-
-
 @click.command()
 @click.option(
     "--input",
