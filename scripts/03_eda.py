@@ -5,7 +5,7 @@ Reads the processed training set, then saves the EDA figures (.png)
 and summary tables (.csv) used in the report.
 
 Example:
-    python scripts/eda.py \
+    python scripts/03_eda.py \
         --training-data data/processed/train.csv \
         --plot-to results/figures \
         --table-to results/tables

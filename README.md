@@ -73,34 +73,34 @@ The analysis is divided into Python scripts that run in order inside the Docker 
 
 #### 4a. Download the dataset
 
-The `download_data.py` script downloads the Heart Failure Clinical Records data set from the UCI Machine Learning Repository and saves it in `data/raw/`.
+The `01_download_data.py` script downloads the Heart Failure Clinical Records data set from the UCI Machine Learning Repository and saves it in `data/raw/`.
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://archive.ics.uci.edu/ml/machine-learning-databases/00519/heart_failure_clinical_records_dataset.csv --write-to data/raw/heart_failure_clinical_records_dataset.csv
+docker compose run --rm analysis-env uv run python scripts/01_download_data.py --url https://archive.ics.uci.edu/ml/machine-learning-databases/00519/heart_failure_clinical_records_dataset.csv --write-to data/raw/heart_failure_clinical_records_dataset.csv
 ```
 
 #### 4b. Validate, clean and split the data
 
-The `clean_split_data.py` script reads the raw data and validates it with pandera before using it. It stops with an error if the file format, column names, data types, value ranges, categories, missing values, duplicate rows or share of deaths are not as expected. It then removes follow-up time from the predictors and splits the data into stratified training and test sets, which it saves in `data/processed/`. After the split, it prints a warning if any features are unusually correlated with the target or with each other in the training data. The `--seed` argument makes the split reproducible.
+The `02_clean_split_data.py` script reads the raw data and validates it with pandera before using it. It stops with an error if the file format, column names, data types, value ranges, categories, missing values, duplicate rows or share of deaths are not as expected. It then removes follow-up time from the predictors and splits the data into stratified training and test sets, which it saves in `data/processed/`. After the split, it prints a warning if any features are unusually correlated with the target or with each other in the training data. The `--seed` argument makes the split reproducible.
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/clean_split_data.py --input data/raw/heart_failure_clinical_records_dataset.csv --train-output data/processed/train.csv --test-output data/processed/test.csv --seed 522
+docker compose run --rm analysis-env uv run python scripts/02_clean_split_data.py --input data/raw/heart_failure_clinical_records_dataset.csv --train-output data/processed/train.csv --test-output data/processed/test.csv --seed 522
 ```
 
 #### 4c. Explore the training data
 
-The `eda.py` script reads the training data and creates the exploratory figures and summary tables used in the report. It saves the figures as `.png` files in `results/figures/` and the tables as `.csv` files in `results/tables/`.
+The `03_eda.py` script reads the training data and creates the exploratory figures and summary tables used in the report. It saves the figures as `.png` files in `results/figures/` and the tables as `.csv` files in `results/tables/`.
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/eda.py --training-data data/processed/train.csv --plot-to results/figures --table-to results/tables
+docker compose run --rm analysis-env uv run python scripts/03_eda.py --training-data data/processed/train.csv --plot-to results/figures --table-to results/tables
 ```
 
 #### 4d. Train and evaluate the models
 
-The `fit_evaluate_model.py` script reads the processed training and test datasets, trains a logistic regression model and a dummy classifier, and evaluates their performance. It uses stratified five-fold cross-validation on the training data and evaluates the logistic regression model on the held-out test set. The script saves the cross-validation results, test evaluation metrics, and confusion matrix in the `results/` directory.
+The `04_fit_evaluate_model.py` script reads the processed training and test datasets, trains a logistic regression model and a dummy classifier, and evaluates their performance. It uses stratified five-fold cross-validation on the training data and evaluates the logistic regression model on the held-out test set. The script saves the cross-validation results, test evaluation metrics, and confusion matrix in the `results/` directory.
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/fit_evaluate_model.py --train-input data/processed/train.csv --test-input data/processed/test.csv --output-dir results --seed 522
+docker compose run --rm analysis-env uv run python scripts/04_fit_evaluate_model.py --train-input data/processed/train.csv --test-input data/processed/test.csv --output-dir results --seed 522
 ```
 
 The script generates `results/cross_validation_results.csv`, `results/test_evaluation_results.csv`, `results/confusion_matrix.csv`, and `results/confusion_matrix.png`.
