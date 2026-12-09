@@ -67,74 +67,78 @@ docker compose pull
 
 The image is about 1.5 GB, so the first download can take a few minutes.
 
+Run all commands in Sections 4–8 from the root directory of the cloned project (the directory containing Makefile and docker-compose.yml), unless otherwise stated.
+
 ### 4. Run the analysis scripts
 
-The analysis is divided into Python scripts that run in order inside the Docker container. Each script reads the files written by the previous step and saves the files needed by the next one. Run every command from the project folder. Each command is written on a single line so that it works in the macOS Terminal, Git Bash and Windows PowerShell.
+The project includes a Makefile that automates the complete analysis workflow. It handles:
 
-#### 4a. Download the dataset
+- Downloading the raw dataset.
+- Validating, cleaning and splitting the data.
+- Generating exploratory data analysis figures and tables.
+- Training and evaluating the classification models.
+- Rendering the Quarto report.
+- Publishing the rendered report to docs/index.html.
 
-The `01_download_data.py` script downloads the Heart Failure Clinical Records data set from the UCI Machine Learning Repository and saves it in `data/raw/`.
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/01_download_data.py --url https://archive.ics.uci.edu/ml/machine-learning-databases/00519/heart_failure_clinical_records_dataset.csv --write-to data/raw/heart_failure_clinical_records_dataset.csv
-```
-
-#### 4b. Validate, clean and split the data
-
-The `02_clean_split_data.py` script reads the raw data and validates it with pandera before using it. It stops with an error if the file format, column names, data types, value ranges, categories, missing values, duplicate rows or share of deaths are not as expected. It then removes follow-up time from the predictors and splits the data into stratified training and test sets, which it saves in `data/processed/`. After the split, it prints a warning if any features are unusually correlated with the target or with each other in the training data. The `--seed` argument makes the split reproducible.
+To execute the complete pipeline, run:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/02_clean_split_data.py --input data/raw/heart_failure_clinical_records_dataset.csv --train-output data/processed/train.csv --test-output data/processed/test.csv --seed 522
+docker compose run --rm analysis-env make all
 ```
 
-#### 4c. Explore the training data
+The Makefile tracks file dependencies and only reruns steps when their required inputs have changed or outputs are missing. This avoids unnecessary execution when the existing outputs are up to date.
 
-The `03_eda.py` script reads the training data and creates the exploratory figures and summary tables used in the report. It saves the figures as `.png` files in `results/figures/` and the tables as `.csv` files in `results/tables/`.
 
-```bash
-docker compose run --rm analysis-env uv run python scripts/03_eda.py --training-data data/processed/train.csv --plot-to results/figures --table-to results/tables
-```
+### 5. Publish the report
 
-#### 4d. Train and evaluate the models
+The publish target renders and copies the report to docs/index.html when its dependencies need updating.
 
-The `04_fit_evaluate_model.py` script reads the processed training and test datasets, trains a logistic regression model and a dummy classifier, and evaluates their performance. It uses stratified five-fold cross-validation on the training data and evaluates the logistic regression model on the held-out test set. The script saves the cross-validation results, the training and validation scores, test evaluation metrics, and confusion matrix in the `results/` directory.
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/04_fit_evaluate_model.py --train-input data/processed/train.csv --test-input data/processed/test.csv --output-dir results --seed 522
-```
-
-The script generates `results/cross_validation_results.csv`, `results/train_validation_results.csv`, `results/test_evaluation_results.csv`, `results/confusion_matrix.csv`, and `results/confusion_matrix.png`.
-
-### 5. Render the report
-
+To run it separately:
 From the project folder, run:
 
 ```bash
-docker compose run --rm analysis-env uv run quarto render analysis/mortality_in_heart_failure_patients.qmd
+docker compose run --rm analysis-env make publish
 ```
 
-This command starts the container, renders the report inside it and saves the
-result to `analysis/mortality_in_heart_failure_patients.html` in your project
-folder.
+The published report is saved at docs/index.html.
 
-### 6. Stopping the container
 
-The `--rm` flag in the commands above removes the container as soon as each
-step finishes, so there is nothing left to stop. If you instead
-started the container in the background with `docker compose up -d`, stop it
-with `docker compose down` when you are done.
+### 6. Clean generated outputs
 
-If you want to change the analysis or work inside the container, see
-[CONTRIBUTING.md](CONTRIBUTING.md).
+To remove generated intermediate datasets, analysis results and the rendered report while preserving the raw dataset and docs/, run:
 
-## Running the tests
+```bash
+docker compose run --rm analysis-env make clean
+```
 
-The `tests/` folder contains unit tests for the data validation checks and the
-model functions. From the project folder, run:
+To regenerate the complete pipeline after cleaning, run:
+
+```bash
+docker compose run --rm analysis-env make all
+```
+
+
+## 7. Running the tests
+
+The tests/ folder contains unit tests for the data validation checks and model functions.
+
+Run the tests inside the Docker environment:
 
 ```bash
 docker compose run --rm analysis-env uv run pytest
 ```
+
+### 8. Stopping the container
+
+The --rm flag removes the container after each command finishes, so there is nothing left to stop.
+
+If you instead started the container in the background using docker compose up -d, stop it with:
+
+```bash 
+docker compose down
+```
+
+For information about contributing to the project or modifying the analysis, see CONTRIBUTING.md.
 
 ## Dependencies
 
