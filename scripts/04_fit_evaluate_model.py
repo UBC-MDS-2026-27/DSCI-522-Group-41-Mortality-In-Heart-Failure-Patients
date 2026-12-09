@@ -111,7 +111,16 @@ def main(train_input, test_input, output_dir, seed):
     }
 
     # Evaluate models using cross-validation
+    scoring = ["accuracy", "precision", "recall", "f1", "roc_auc"]
+    metric_names = {
+        "accuracy": "Accuracy",
+        "precision": "Precision",
+        "recall": "Recall",
+        "f1": "F1-score",
+        "roc_auc": "ROC-AUC",
+    }
     results = []
+    train_validation_results = []
 
     for name, model in models.items():
         scores = cross_validate(
@@ -119,7 +128,8 @@ def main(train_input, test_input, output_dir, seed):
             X_train,
             y_train,
             cv=cv,
-            scoring=["accuracy", "precision", "recall", "f1", "roc_auc"],
+            scoring=scoring,
+            return_train_score=True,
         )
 
         results.append(
@@ -133,6 +143,19 @@ def main(train_input, test_input, output_dir, seed):
             }
         )
 
+        for metric in scoring:
+            train_score = scores[f"train_{metric}"].mean()
+            validation_score = scores[f"test_{metric}"].mean()
+            train_validation_results.append(
+                {
+                    "Model": name,
+                    "Metric": metric_names[metric],
+                    "Train": train_score,
+                    "Validation": validation_score,
+                    "Gap": train_score - validation_score,
+                }
+            )
+
     results_df = pd.DataFrame(results)
 
     click.echo("\nCross-validation results:")
@@ -141,6 +164,13 @@ def main(train_input, test_input, output_dir, seed):
     # Save cross-validation results
     results_df.to_csv(
         output_dir / "cross_validation_results.csv",
+        index=False,
+    )
+
+    # Save train and validation scores
+    train_validation_df = pd.DataFrame(train_validation_results)
+    train_validation_df.to_csv(
+        output_dir / "train_validation_results.csv",
         index=False,
     )
 
