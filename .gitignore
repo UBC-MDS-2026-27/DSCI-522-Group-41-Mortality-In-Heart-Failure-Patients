@@ -220,6 +220,9 @@ ehthumbs_vista.db
 # Dump file
 *.stackdump
 
+# Makefile temporary tracking files
+results/.*.stamp
+
 # Folder config file
 [Dd]esktop.ini
 
