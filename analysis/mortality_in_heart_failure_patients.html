@@ -6,7 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="DSCI 522 Group 41">
+<meta name="author" content="Linda Arthur">
+<meta name="author" content="Luis Mario Flores-Campos">
+<meta name="author" content="Yunpeng Xie">
 
 <title>Predicting Mortality in Heart Failure Patients</title>
 <style>
@@ -2249,19 +2251,43 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Predicting Mortality in Heart Failure Patients</h1>
+<p class="subtitle lead">Master of Data Science</p>
 </div>
 
 
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Authors</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Linda Arthur </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            University of British Columbia
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Luis Mario Flores-Campos </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            University of British Columbia
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Yunpeng Xie </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            University of British Columbia
+          </p>
+      </div>
+  </div>
 
 <div class="quarto-title-meta">
 
-    <div>
-    <div class="quarto-title-meta-heading">Author</div>
-    <div class="quarto-title-meta-contents">
-             <p>DSCI 522 Group 41 </p>
-          </div>
-  </div>
-    
+      
   
     
   </div>
@@ -2528,20 +2554,135 @@ Table 1: Mean 5-fold cross-validation scores on the training set.
 </figure>
 </div>
 </div>
+<p>The following table compares the mean training and validation scores of the Dummy Classifier and Logistic Regression across the 5 folds. The gap is the training score minus the validation score.</p>
+<div class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>train_val <span class="op">=</span> pd.read_csv(<span class="st">&quot;../results/train_validation_results.csv&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>train_val</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-train-val" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-train-val-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 2: Mean training and validation scores from 5-fold cross-validation.
+</figcaption>
+<div aria-describedby="tbl-train-val-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Model</th>
+<th data-quarto-table-cell-role="th">Metric</th>
+<th data-quarto-table-cell-role="th">Train</th>
+<th data-quarto-table-cell-role="th">Validation</th>
+<th data-quarto-table-cell-role="th">Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Dummy Classifier</td>
+<td>Accuracy</td>
+<td>0.677825</td>
+<td>0.677837</td>
+<td>-0.000012</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Dummy Classifier</td>
+<td>Precision</td>
+<td>0.000000</td>
+<td>0.000000</td>
+<td>0.000000</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Dummy Classifier</td>
+<td>Recall</td>
+<td>0.000000</td>
+<td>0.000000</td>
+<td>0.000000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Dummy Classifier</td>
+<td>F1-score</td>
+<td>0.000000</td>
+<td>0.000000</td>
+<td>0.000000</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Dummy Classifier</td>
+<td>ROC-AUC</td>
+<td>0.500000</td>
+<td>0.500000</td>
+<td>0.000000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>Logistic Regression</td>
+<td>Accuracy</td>
+<td>0.781381</td>
+<td>0.749291</td>
+<td>0.032090</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>Logistic Regression</td>
+<td>Precision</td>
+<td>0.715797</td>
+<td>0.665128</td>
+<td>0.050668</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>Logistic Regression</td>
+<td>Recall</td>
+<td>0.532734</td>
+<td>0.444167</td>
+<td>0.088567</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>Logistic Regression</td>
+<td>F1-score</td>
+<td>0.610540</td>
+<td>0.529597</td>
+<td>0.080943</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>Logistic Regression</td>
+<td>ROC-AUC</td>
+<td>0.825639</td>
+<td>0.768711</td>
+<td>0.056928</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
 </section>
 <section id="test-set-evaluation" class="level3">
 <h3 class="anchored" data-anchor-id="test-set-evaluation">Test-set Evaluation</h3>
 <p>The following table presents the final Logistic Regression performance on the held-out test set.</p>
-<div class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>test_results <span class="op">=</span> pd.read_csv(<span class="st">&quot;../results/test_evaluation_results.csv&quot;</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>test_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="tbl-test" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<div class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>test_results <span class="op">=</span> pd.read_csv(<span class="st">&quot;../results/test_evaluation_results.csv&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>test_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-test" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-test-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 2: Logistic Regression performance on the held-out test set.
+Table 3: Logistic Regression performance on the held-out test set.
 </figcaption>
 <div aria-describedby="tbl-test-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="2">
+<div class="cell-output cell-output-display" data-execution_count="3">
 <div>
 
 
@@ -2576,6 +2717,7 @@ Table 2: Logistic Regression performance on the held-out test set.
 </figure>
 </div>
 </div>
+<p>To assess overfitting, we also compared the training and validation scores of Logistic Regression (<a href="#tbl-train-val" class="quarto-xref">Table 2</a>). The mean training accuracy was 78.1% and the mean validation accuracy was 74.9%, a gap of 3.2 percentage points. For recall, the training score was 53.3% and the validation score was 44.4%, a gap of 8.9 percentage points. The ROC-AUC was 0.826 in training and 0.769 in validation. These gaps are small to moderate, so the model shows only mild overfitting. The Dummy Classifier had the same training and validation scores, as expected, because it always predicts survival.</p>
 </section>
 <section id="confusion-matrix" class="level3">
 <h3 class="anchored" data-anchor-id="confusion-matrix">Confusion Matrix</h3>
@@ -2591,13 +2733,14 @@ Figure 9: Confusion matrix of the logistic regression model on the test set
 </figure>
 </div>
 <p>We first compared a baseline Dummy Classifier with Logistic Regression using stratified 5-fold cross-validation on the training set (<a href="#tbl-cv" class="quarto-xref">Table 1</a>). Logistic Regression achieved a mean accuracy of 74.9%, recall of 44.4% and F1-score of 0.530. The Dummy Classifier, which always predicts survival, achieved 67.8% accuracy but a recall and F1-score of zero, because it never identifies a death.</p>
-<p>On the held-out test set (<a href="#tbl-test" class="quarto-xref">Table 2</a>), Logistic Regression achieved an accuracy of 73.3%, recall of 42.1% and F1-score of 0.500. As shown in <a href="#fig-confusion" class="quarto-xref">Figure 9</a>, the model correctly identified 8 of the 19 patients who died, but missed the other 11. It also flagged 5 patients who survived as at risk of death, so of the 13 patients the model flagged, 8 actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.</p>
+<p>On the held-out test set (<a href="#tbl-test" class="quarto-xref">Table 3</a>), Logistic Regression achieved an accuracy of 73.3%, recall of 42.1% and F1-score of 0.500. As shown in <a href="#fig-confusion" class="quarto-xref">Figure 9</a>, the model correctly identified 8 of the 19 patients who died, but missed the other 11. It also flagged 5 patients who survived as at risk of death, so of the 13 patients the model flagged, 8 actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.</p>
 </section>
 </section>
 </section>
 <section id="discussion" class="level1">
 <h1>Discussion</h1>
 <p>Our research question was whether we can predict if a patient with heart failure will die during the follow-up period using their clinical characteristics. Our logistic regression model did better than the baseline model, which always predicts that the patient survives. However, the model is not good enough to answer our question with confidence. On the test set, it had an accuracy of 73.3%, but this is only a little higher than the 67.8% accuracy the baseline got by never predicting a death. More importantly, the recall was 42.1%: the model correctly identified only 8 of the 19 patients who died, and missed the other 11.</p>
+<p>The training and validation scores of Logistic Regression were fairly close (<a href="#tbl-train-val" class="quarto-xref">Table 2</a>), so the model does not seem to overfit much. The validation scores were also close to the test-set scores (for example, a recall of 44.4% in validation and 42.1% in the test set), which suggests that the model should perform in a similar way on new patients from this population. However, the recall was low even on the training data (53.3%), so the problem is not that the model memorizes the training set, but that it is too simple, or that the clinical measurements do not separate the patients well, to identify most of the patients who died.</p>
 <p>In a real clinical setting, missing a patient who later dies is much worse than flagging a patient who survives. A missed patient might not get closer follow-up or changes to their treatment in time. If our model were used to decide which patients need more attention, more than half of the patients at highest risk would be missed. Our exploratory analysis helps explain why. Patients who died were slightly older and more often had high blood pressure, but the two groups overlapped a lot, and the death rate was almost the same for men and women. This means no single measurement clearly separated patients who died from those who survived, which made the prediction difficult.</p>
 <p>We expected the model to perform better, because previous studies with this data set found that serum creatinine and ejection fraction can predict survival well <span class="citation" data-cites="chicco2020">(<a href="#ref-chicco2020" role="doc-biblioref">Chicco and Jurman 2020</a>)</span> and identified several significant risk factors <span class="citation" data-cites="ahmad2017">(<a href="#ref-ahmad2017" role="doc-biblioref">Ahmad et al. 2017</a>)</span>. The low recall suggests that a simple logistic regression with the default settings is not enough to capture these relationships, or that our test set was too small to show the model’s real performance.</p>
 <p>Our analysis has several limitations. The data set is small (299 patients) and comes from a single hospital in Pakistan, and all patients had advanced heart failure (NYHA class III or IV), so our results may not apply to patients with milder disease or to other populations. Our test set had only 19 deaths, so our recall estimate could change a lot with a different split. We used the default classification threshold of 0.5, which is not ideal when missing a death is more costly than a false alarm. We kept the extreme values of creatinine phosphokinase and platelets because they may be real measurements, but they could affect the model. Finally, our model shows associations, not causes: for example, it cannot tell us that high blood pressure causes death.</p>

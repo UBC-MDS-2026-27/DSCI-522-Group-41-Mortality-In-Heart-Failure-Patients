@@ -1,6 +1,13 @@
 ---
 title: "Predicting Mortality in Heart Failure Patients"
-author: "DSCI 522 Group 41"
+subtitle: "Master of Data Science"
+author:
+  - name: Linda Arthur
+    affiliation: University of British Columbia
+  - name: Luis Mario Flores-Campos
+    affiliation: University of British Columbia
+  - name: Yunpeng Xie
+    affiliation: University of British Columbia
 jupyter: python3
 bibliography: references.bib
 format:
@@ -142,6 +149,16 @@ cv_results = pd.read_csv("../results/cross_validation_results.csv")
 cv_results
 ```
 
+The following table compares the mean training and validation scores of the Dummy Classifier and Logistic Regression across the 5 folds. The gap is the training score minus the validation score.
+
+```{python}
+#| label: tbl-train-val
+#| tbl-cap: "Mean training and validation scores from 5-fold cross-validation."
+
+train_val = pd.read_csv("../results/train_validation_results.csv")
+train_val
+```
+
 ### Test-set Evaluation
 
 The following table presents the final Logistic Regression performance on the held-out test set.
@@ -152,6 +169,8 @@ The following table presents the final Logistic Regression performance on the he
 test_results = pd.read_csv("../results/test_evaluation_results.csv")
 test_results
 ```
+
+To assess overfitting, we also compared the training and validation scores of Logistic Regression (@tbl-train-val). The mean training accuracy was 78.1% and the mean validation accuracy was 74.9%, a gap of 3.2 percentage points. For recall, the training score was 53.3% and the validation score was 44.4%, a gap of 8.9 percentage points. The ROC-AUC was 0.826 in training and 0.769 in validation. These gaps are small to moderate, so the model shows only mild overfitting. The Dummy Classifier had the same training and validation scores, as expected, because it always predicts survival.
 
 ### Confusion Matrix
 
@@ -167,6 +186,8 @@ On the held-out test set (@tbl-test), Logistic Regression achieved an accuracy o
 # Discussion
 
 Our research question was whether we can predict if a patient with heart failure will die during the follow-up period using their clinical characteristics. Our logistic regression model did better than the baseline model, which always predicts that the patient survives. However, the model is not good enough to answer our question with confidence. On the test set, it had an accuracy of 73.3%, but this is only a little higher than the 67.8% accuracy the baseline got by never predicting a death. More importantly, the recall was 42.1%: the model correctly identified only 8 of the 19 patients who died, and missed the other 11.
+
+The training and validation scores of Logistic Regression were fairly close (@tbl-train-val), so the model does not seem to overfit much. The validation scores were also close to the test-set scores (for example, a recall of 44.4% in validation and 42.1% in the test set), which suggests that the model should perform in a similar way on new patients from this population. However, the recall was low even on the training data (53.3%), so the problem is not that the model memorizes the training set, but that it is too simple, or that the clinical measurements do not separate the patients well, to identify most of the patients who died.
 
 In a real clinical setting, missing a patient who later dies is much worse than flagging a patient who survives. A missed patient might not get closer follow-up or changes to their treatment in time. If our model were used to decide which patients need more attention, more than half of the patients at highest risk would be missed. Our exploratory analysis helps explain why. Patients who died were slightly older and more often had high blood pressure, but the two groups overlapped a lot, and the death rate was almost the same for men and women. This means no single measurement clearly separated patients who died from those who survived, which made the prediction difficult.
 
