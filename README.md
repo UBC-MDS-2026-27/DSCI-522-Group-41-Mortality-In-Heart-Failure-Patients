@@ -102,6 +102,29 @@ docker compose run --rm analysis-env make publish
 
 The published report is saved at docs/index.html.
 
+#### Open the rendered report
+
+The pipeline saves a copy of the rendered report to `docs/index.html`.
+To open it in your default browser, run one of these commands from the project
+root, in a terminal on your computer (not inside the Docker container):
+
+macOS:
+
+```bash
+open docs/index.html
+```
+
+Windows (PowerShell or Command Prompt):
+
+```powershell
+start docs\index.html
+```
+
+Linux:
+
+```bash
+xdg-open docs/index.html
+```
 
 ### 6. Clean generated outputs
 
