@@ -2275,7 +2275,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
   <li><a href="#methods" id="toc-methods">Methods</a>
   <ul>
   <li><a href="#data-preparation" id="toc-data-preparation">Data Preparation</a></li>
-  <li><a href="#exploratory-data-analysis-patient-characteristics" id="toc-exploratory-data-analysis-patient-characteristics">Exploratory Data Analysis : Patient Characteristics</a></li>
+  <li><a href="#exploratory-data-analysis-patient-characteristics" id="toc-exploratory-data-analysis-patient-characteristics">Exploratory Data Analysis: Patient Characteristics</a></li>
   <li><a href="#model-development" id="toc-model-development">Model Development</a></li>
   <li><a href="#model-evaluation" id="toc-model-evaluation">Model Evaluation</a></li>
   </ul></li>
@@ -2319,7 +2319,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <p>We split the data into training (80%) and test (20%) sets using stratified sampling and a random seed of 522. This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in <code>data/processed/</code> for subsequent analysis.</p>
 </section>
 <section id="exploratory-data-analysis-patient-characteristics" class="level2">
-<h2 class="anchored" data-anchor-id="exploratory-data-analysis-patient-characteristics">Exploratory Data Analysis : Patient Characteristics</h2>
+<h2 class="anchored" data-anchor-id="exploratory-data-analysis-patient-characteristics">Exploratory Data Analysis: Patient Characteristics</h2>
 <section id="mortality-outcome-distribution" class="level3">
 <h3 class="anchored" data-anchor-id="mortality-outcome-distribution">Mortality Outcome Distribution</h3>
 <div id="fig-target" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -2372,8 +2372,8 @@ Figure 4: Age Distribution of Heart Failure Patients
 </div>
 <p><a href="#fig-age" class="quarto-xref">Figure 4</a> shows that patients are predominantly between approximately 50 and 75 years old, with the highest concentration around 60–65 years. The distribution is weighted toward older adults, with relatively few patients above 80, which is consistent with heart failure being more common in older populations.</p>
 </section>
-<section id="heart-failure-patients-distribution-by-sex" class="level3">
-<h3 class="anchored" data-anchor-id="heart-failure-patients-distribution-by-sex">Heart Failure Patients distribution by sex</h3>
+<section id="heart-failure-patient-distribution-by-sex" class="level3">
+<h3 class="anchored" data-anchor-id="heart-failure-patient-distribution-by-sex">Heart Failure Patient distribution by sex</h3>
 <div id="fig-sex" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-sex-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2414,8 +2414,8 @@ Figure 7: Mortality Proportion by Sex
 </div>
 <p>The mortality proportions are very similar between females (approximately 33%) and males (approximately 32%) (<a href="#fig-mortality-sex" class="quarto-xref">Figure 7</a>), suggesting that mortality rates do not differ substantially by sex in our training data. Despite males being more numerous in the dataset, the proportion of deaths within each sex is comparable, indicating that sex alone may have limited ability to distinguish mortality outcomes.</p>
 </section>
-<section id="mortality-by-high-blood-status" class="level3">
-<h3 class="anchored" data-anchor-id="mortality-by-high-blood-status">Mortality by High Blood Status</h3>
+<section id="mortality-by-high-blood-pressure-status" class="level3">
+<h3 class="anchored" data-anchor-id="mortality-by-high-blood-pressure-status">Mortality by High Blood Pressure Status</h3>
 <div id="fig-mortality-bp" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mortality-bp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2696,9 +2696,9 @@ Figure 9: Confusion matrix of the logistic regression model on the test set
 </section>
 <section id="discussion" class="level1">
 <h1>Discussion</h1>
-<p>Our research question was whether we can predict if a patient with heart failure will die during the follow-up period using their clinical characteristics. Our logistic regression model did better than the baseline model, which always predicts that the patient survives. However, the model is not good enough to answer our question with confidence. On the test set, it had an accuracy of 73.3%, but this is only a little higher than the 67.8% accuracy the baseline got by never predicting a death. More importantly, the recall was 42.1%: the model correctly identified only 8 of the 19 patients who died, and missed the other 11.</p>
+<p>Our research question was whether we can predict if a patient with heart failure will die during the follow-up period using their clinical characteristics. Our logistic regression model did better than the baseline model, which always predicts that the patient survives. However, the model is not good enough to answer our question with confidence. On the test set, it had an accuracy of 73.3%, but this is only a little higher than the 67.8% accuracy the baseline achieved by always predicting survival. More importantly, the recall was 42.1%: the model correctly identified only 8 of the 19 patients who died, and missed the other 11.</p>
 <p>The training and validation scores of Logistic Regression were fairly close (<a href="#tbl-train-val" class="quarto-xref">Table 2</a>), so the model does not seem to overfit much. The validation scores were also close to the test-set scores (for example, a recall of 44.4% in validation and 42.1% in the test set), which suggests that the model should perform in a similar way on new patients from this population. However, the recall was low even on the training data (53.3%), so the problem is not that the model memorizes the training set, but that it is too simple, or that the clinical measurements do not separate the patients well, to identify most of the patients who died.</p>
-<p>In a real clinical setting, missing a patient who later dies is much worse than flagging a patient who survives. A missed patient might not get closer follow-up or changes to their treatment in time. If our model were used to decide which patients need more attention, more than half of the patients at highest risk would be missed. Our exploratory analysis helps explain why. Patients who died were slightly older and more often had high blood pressure, but the two groups overlapped a lot, and the death rate was almost the same for men and women. This means no single measurement clearly separated patients who died from those who survived, which made the prediction difficult.</p>
+<p>In a real clinical setting, missing a patient who later dies is much worse than flagging a patient who survives. A missed patient might not get closer follow-up or changes to their treatment in time. If our model were used to decide which patients need more attention, more than half of the patients at highest risk would be missed. Our exploratory analysis helps explain why. Patients who died were slightly older and more often had high blood pressure, but the distributions for the two groups overlapped substantially, and the death rate was almost the same for men and women. This means no single measurement clearly separated patients who died from those who survived, which made the prediction difficult.</p>
 <p>We expected the model to perform better, because previous studies with this data set found that serum creatinine and ejection fraction can predict survival well <span class="citation" data-cites="chicco2020">(<a href="#ref-chicco2020" role="doc-biblioref">Chicco and Jurman 2020</a>)</span> and identified several significant risk factors <span class="citation" data-cites="ahmad2017">(<a href="#ref-ahmad2017" role="doc-biblioref">Ahmad et al. 2017</a>)</span>. The low recall suggests that a simple logistic regression with the default settings is not enough to capture these relationships, or that our test set was too small to show the model’s real performance.</p>
 <p>Our analysis has several limitations. The data set is small (299 patients) and comes from a single hospital in Pakistan, and all patients had advanced heart failure (NYHA class III or IV), so our results may not apply to patients with milder disease or to other populations. Our test set had only 19 deaths, so our recall estimate could change a lot with a different split. We used the default classification threshold of 0.5, which is not ideal when missing a death is more costly than a false alarm. We kept the extreme values of creatinine phosphokinase and platelets because they may be real measurements, but they could affect the model. Finally, our model shows associations, not causes: for example, it cannot tell us that high blood pressure causes death.</p>
 <p>Because of the low recall, our model should not be used on its own to make decisions about patient care. At most, it could support clinicians as one extra piece of information, together with their own judgement. A better model could help hospitals decide which patients need closer follow-up and earlier treatment, which matters because treatment that follows clinical guidelines can extend life but takes months to show its full benefit <span class="citation" data-cites="cardiacbc">(<a href="#ref-cardiacbc" role="doc-biblioref">Cardiac Services BC, n.d.</a>)</span>.</p>
