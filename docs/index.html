@@ -2275,7 +2275,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
   <li><a href="#methods" id="toc-methods">Methods</a>
   <ul>
   <li><a href="#data-preparation" id="toc-data-preparation">Data Preparation</a></li>
-  <li><a href="#exploratory-data-analysis-understanding-the-patients-demographics" id="toc-exploratory-data-analysis-understanding-the-patients-demographics">Exploratory Data Analysis : Understanding the Patients Demographics</a></li>
+  <li><a href="#exploratory-data-analysis-patient-characteristics" id="toc-exploratory-data-analysis-patient-characteristics">Exploratory Data Analysis : Patient Characteristics</a></li>
   <li><a href="#model-development" id="toc-model-development">Model Development</a></li>
   <li><a href="#model-evaluation" id="toc-model-evaluation">Model Evaluation</a></li>
   </ul></li>
@@ -2318,8 +2318,8 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <p>The target variable, <code>DEATH_EVENT</code>, indicates whether a patient died during the follow-up period. We excluded <code>time</code> from the predictors to prevent data leakage, since follow-up time is directly related to the outcome.</p>
 <p>We split the data into training (80%) and test (20%) sets using stratified sampling and a random seed of 522. This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in <code>data/processed/</code> for subsequent analysis.</p>
 </section>
-<section id="exploratory-data-analysis-understanding-the-patients-demographics" class="level2">
-<h2 class="anchored" data-anchor-id="exploratory-data-analysis-understanding-the-patients-demographics">Exploratory Data Analysis : Understanding the Patients Demographics</h2>
+<section id="exploratory-data-analysis-patient-characteristics" class="level2">
+<h2 class="anchored" data-anchor-id="exploratory-data-analysis-patient-characteristics">Exploratory Data Analysis : Patient Characteristics</h2>
 <section id="mortality-outcome-distribution" class="level3">
 <h3 class="anchored" data-anchor-id="mortality-outcome-distribution">Mortality Outcome Distribution</h3>
 <div id="fig-target" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -2414,8 +2414,8 @@ Figure 7: Mortality Proportion by Sex
 </div>
 <p>The mortality proportions are very similar between females (approximately 33%) and males (approximately 32%) (<a href="#fig-mortality-sex" class="quarto-xref">Figure 7</a>), suggesting that mortality rates do not differ substantially by sex in our training data. Despite males being more numerous in the dataset, the proportion of deaths within each sex is comparable, indicating that sex alone may have limited ability to distinguish mortality outcomes.</p>
 </section>
-<section id="mortality-by-the-levels-of-high-blood-pressure" class="level3">
-<h3 class="anchored" data-anchor-id="mortality-by-the-levels-of-high-blood-pressure">Mortality by the levels of High Blood Pressure</h3>
+<section id="mortality-by-high-blood-status" class="level3">
+<h3 class="anchored" data-anchor-id="mortality-by-high-blood-status">Mortality by High Blood Status</h3>
 <div id="fig-mortality-bp" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mortality-bp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2711,7 +2711,7 @@ Figure 9: Confusion matrix of the logistic regression model on the test set
 Ahmad, Tanvir, Assia Munir, Sajjad Haider Bhatti, Muhammad Aftab, and Muhammad Ali Raza. 2017. <span>“Survival Analysis of Heart Failure Patients: A Case Study.”</span> <em>PLOS ONE</em> 12 (7): e0181001. <a href="https://doi.org/10.1371/journal.pone.0181001">https://doi.org/10.1371/journal.pone.0181001</a>.
 </div>
 <div id="ref-aha_nyha" class="csl-entry" role="listitem">
-American Heart Association. n.d. <em>Classes and Stages of Heart Failure</em>. <a href="https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure" class="uri">Https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure</a>. <a href="https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure">https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure</a>.
+American Heart Association. n.d. <em>Classes and Stages of Heart Failure</em>. <a href="https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure">https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure</a>.
 </div>
 <div id="ref-bcguidelines2023" class="csl-entry" role="listitem">
 BC Ministry of Health. 2023. <em>Heart Failure – Diagnosis and Management</em>. BC Guidelines. <a href="https://www2.gov.bc.ca/gov/content/health/practitioner-professional-resources/bc-guidelines/heart-failure-chronic">https://www2.gov.bc.ca/gov/content/health/practitioner-professional-resources/bc-guidelines/heart-failure-chronic</a>.

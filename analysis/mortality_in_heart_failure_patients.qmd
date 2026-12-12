@@ -12,7 +12,7 @@ jupyter: python3
 
 execute:
   echo: false
-  
+
 bibliography: references.bib
 format:
   html:
@@ -61,7 +61,7 @@ The target variable, `DEATH_EVENT`, indicates whether a patient died during the 
 We split the data into training (80%) and test (20%) sets using stratified sampling and a random seed of 522. This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in `data/processed/` for subsequent analysis.
 
 
-## Exploratory Data Analysis : Understanding the Patients Demographics
+## Exploratory Data Analysis : Patient Characteristics
 
 ### Mortality Outcome Distribution
 
@@ -100,7 +100,7 @@ The median age of patients who died was slightly higher (approximately 62 years)
 
 The mortality proportions are very similar between females (approximately 33%) and males (approximately 32%) (@fig-mortality-sex), suggesting that mortality rates do not differ substantially by sex in our training data. Despite males being more numerous in the dataset, the proportion of deaths within each sex is comparable, indicating that sex alone may have limited ability to distinguish mortality outcomes.
 
-### Mortality by the levels of High Blood Pressure
+### Mortality by High Blood Status
 
 ![Mortality Proportion by High Blood Pressure Status](../results/figures/mortality_by_bp.png){#fig-mortality-bp}
 
