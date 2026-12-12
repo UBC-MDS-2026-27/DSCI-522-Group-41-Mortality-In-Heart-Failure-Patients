@@ -9,6 +9,10 @@ author:
   - name: Yunpeng Xie
     affiliation: University of British Columbia
 jupyter: python3
+
+execute:
+  echo: false
+  
 bibliography: references.bib
 format:
   html:
