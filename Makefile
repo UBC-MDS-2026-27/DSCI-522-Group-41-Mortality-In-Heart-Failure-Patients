@@ -78,8 +78,8 @@ $(PUBLISHED_REPORT): $(REPORT_HTML)
 .PHONY: publish
 publish: $(PUBLISHED_REPORT)
 
-# Remove generated pipeline outputs while preserving docs and raw data
+# Remove everything the pipeline made; docs/ is kept for GitHub Pages
 .PHONY: clean
 clean:
-	rm -rf data/processed results
+	rm -rf data/raw data/processed results
 	rm -f $(REPORT_HTML)
