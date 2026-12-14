@@ -17,3 +17,6 @@
 - **TA, Milestone 2:** the README did not say how to open the report from the command line.
   Added the commands. (#83,
   [7b13856](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-41-Mortality-In-Heart-Failure-Patients/commit/7b13856))
+  - **Peer review (@rachelyan419):** the test command in the README failed.
+  Changed it to `uv run python -m pytest`.
+  ([#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-41-Mortality-In-Heart-Failure-Patients/pull/PR))
