@@ -143,7 +143,7 @@ docker compose run --rm analysis-env make all
 
 ### 7. Running the tests
 
-The tests/ folder contains unit tests for the data validation checks and model functions.
+The `tests/` folder contains unit tests for data validation, data splitting, model evaluation, and confusion matrix plotting.
 
 Some tests read the raw data, so run `make all` first. Then run the tests inside the Docker environment:
 
