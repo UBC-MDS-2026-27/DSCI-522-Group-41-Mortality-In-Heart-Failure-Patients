@@ -153,6 +153,7 @@ def main(train_input, test_input, output_dir, seed):
                     "Train": train_score,
                     "Validation": validation_score,
                     "Gap": train_score - validation_score,
+                    "Validation Std": scores[f"test_{metric}"].std(),
                 }
             )
 
