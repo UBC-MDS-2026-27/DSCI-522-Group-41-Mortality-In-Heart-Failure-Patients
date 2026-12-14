@@ -15,6 +15,11 @@ README.html
 README_files/
 data/processed/
 
+# Files made by the pipeline (run `make all` to create them)
+data/raw/
+results/
+analysis/*.html
+
 # Thumbnails
 ._*
 

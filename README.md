@@ -128,7 +128,7 @@ xdg-open docs/index.html
 
 ### 6. Clean generated outputs
 
-To remove generated intermediate datasets, analysis results and the rendered report while preserving the raw dataset and docs/, run:
+To remove the downloaded data, the processed data, the analysis results and the rendered report while keeping docs/, run:
 
 ```bash
 docker compose run --rm analysis-env make clean
@@ -141,11 +141,11 @@ docker compose run --rm analysis-env make all
 ```
 
 
-## 7. Running the tests
+### 7. Running the tests
 
 The tests/ folder contains unit tests for the data validation checks and model functions.
 
-Run the tests inside the Docker environment:
+Some tests read the raw data, so run `make all` first. Then run the tests inside the Docker environment:
 
 ```bash
 docker compose run --rm analysis-env uv run python -m pytest
