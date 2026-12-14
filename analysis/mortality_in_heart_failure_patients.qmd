@@ -79,6 +79,28 @@ val_auc = f"{validation['ROC-AUC']:.3f}"
 
 val_f1 = f"{validation['F1-score']:.3f}"
 dummy_accuracy = f"{dummy.loc['Accuracy', 'Validation']:.1%}"
+
+# Exploratory data analysis (training set)
+patients = pd.read_csv("../data/processed/train.csv")
+
+# Number of patients by sex (0 = female, 1 = male)
+n_female = int((patients["sex"] == 0).sum())
+n_male = int((patients["sex"] == 1).sum())
+
+# Median age by outcome (0 = survived, 1 = died)
+median_age = patients.groupby("DEATH_EVENT")["age"].median()
+age_survived = f"{median_age[0]:.0f}"
+age_died = f"{median_age[1]:.0f}"
+
+# Proportion who died, by sex
+death_by_sex = patients.groupby("sex")["DEATH_EVENT"].mean()
+female_mortality = f"{death_by_sex[0]:.0%}"
+male_mortality = f"{death_by_sex[1]:.0%}"
+
+# Proportion who died, by high blood pressure (0 = no, 1 = yes)
+death_by_bp = patients.groupby("high_blood_pressure")["DEATH_EVENT"].mean()
+no_bp_mortality = f"{death_by_bp[0]:.0%}"
+bp_mortality = f"{death_by_bp[1]:.0%}"
 ```
 
 In this project, we asked whether we can predict if a patient with heart failure will die during the follow-up period from routinely collected clinical measurements. Using the Heart Failure Clinical Records data set of `{python} n_patients` patients with advanced heart failure, we trained a logistic regression model and compared it with a baseline model that always predicts survival. On the held-out test set, our model achieved an accuracy of `{python} accuracy`, a recall of `{python} recall` and an F1-score of `{python} f1`, correctly identifying `{python} n_found` of the `{python} n_deaths` patients who died. Although the model performs better than the baseline, its low recall means it misses most patients who died, so it is not reliable enough to guide clinical decisions on its own. Our results are limited by the small data set, which comes from a single hospital and includes only patients with advanced disease, and by the small number of deaths in the test set. Future work could explore other models and lower classification thresholds to identify more high-risk patients.
@@ -143,24 +165,24 @@ The two boxplots (@fig-cpk and @fig-platelets) revealed extreme values in both c
 
 ![Distribution of Patients by Sex](../results/figures/sex_distribution.png){#fig-sex}
 
-The training data contains more male patients (approximately 158) than female patients (approximately 81) (@fig-sex), meaning males make up the larger proportion of the dataset. This imbalance in sex representation is important to consider when examining mortality patterns, as differences in outcomes between sexes may partly reflect differences in group sizes.
+The training data contains more male patients (`{python} n_male`) than female patients (`{python} n_female`) (@fig-sex), meaning males make up the larger proportion of the dataset. This imbalance in sex representation is important to consider when examining mortality patterns, as differences in outcomes between sexes may partly reflect differences in group sizes.
 
 ### Mortality by Age
 ![Age Distribution by Mortality Outcome](../results/figures/age_by_mortality.png){#fig-age-mortality}
 
-The median age of patients who died was slightly higher (approximately 62 years) than those who survived (60 years) (@fig-age-mortality), and the patients who died also showed a wider age distribution. This suggests that older age may be associated with mortality in our dataset, although the overlap between the groups indicates that age alone may not distinguish mortality outcomes.
+The median age of patients who died was slightly higher (`{python} age_died` years) than those who survived (`{python} age_survived` years) (@fig-age-mortality), and the patients who died also showed a wider age distribution. This suggests that older age may be associated with mortality in our dataset, although the overlap between the groups indicates that age alone may not distinguish mortality outcomes.
 
 ### Mortality by sex
 
 ![Mortality Proportion by Sex](../results/figures/mortality_by_sex.png){#fig-mortality-sex}
 
-The mortality proportions are very similar between females (approximately 33%) and males (approximately 32%) (@fig-mortality-sex), suggesting that mortality rates do not differ substantially by sex in our training data. Despite males being more numerous in the dataset, the proportion of deaths within each sex is comparable, indicating that sex alone may have limited ability to distinguish mortality outcomes.
+The mortality proportions are very similar between females (approximately `{python} female_mortality`) and males (approximately `{python} male_mortality`) (@fig-mortality-sex), suggesting that mortality rates do not differ substantially by sex in our training data. Despite males being more numerous in the dataset, the proportion of deaths within each sex is comparable, indicating that sex alone may have limited ability to distinguish mortality outcomes.
 
 ### Mortality by High Blood Pressure Status
 
 ![Mortality Proportion by High Blood Pressure Status](../results/figures/mortality_by_bp.png){#fig-mortality-bp}
 
-Patients with recorded high blood pressure had a higher mortality proportion (approximately 40%) than those without high blood pressure (approximately 28%) (@fig-mortality-bp), suggesting a potential association between high blood pressure and mortality in our training data, although the difference alone does not establish that high blood pressure causes increased mortality.
+Patients with recorded high blood pressure had a higher mortality proportion (approximately `{python} bp_mortality`) than those without high blood pressure (approximately `{python} no_bp_mortality`) (@fig-mortality-bp), suggesting a potential association between high blood pressure and mortality in our training data, although the difference alone does not establish that high blood pressure causes increased mortality.
 
 ## Model Development
 
