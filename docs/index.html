@@ -2316,7 +2316,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <p>The Heart Failure Clinical Records dataset was downloaded from the UCI Machine Learning Repository and saved in the project’s <code>data/raw/</code> directory.</p>
 <p>The dataset was prepared using the project’s data preparation script. We checked the required columns, inspected missing values and duplicate observations, and separated the predictors from the target variable.</p>
 <p>The target variable, <code>DEATH_EVENT</code>, indicates whether a patient died during the follow-up period. We excluded <code>time</code> from the predictors to prevent data leakage, since follow-up time is directly related to the outcome.</p>
-<p>We split the data into training (80%) and test (20%) sets using stratified sampling and a random seed of 522. This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in <code>data/processed/</code> for subsequent analysis.</p>
+<p>We split the data into training (80%) and test (20%) sets using stratified sampling and a random seed of 522.This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in <code>data/processed/</code> for subsequent analysis.</p>
 </section>
 <section id="exploratory-data-analysis-patient-characteristics" class="level2">
 <h2 class="anchored" data-anchor-id="exploratory-data-analysis-patient-characteristics">Exploratory Data Analysis: Patient Characteristics</h2>
@@ -2522,6 +2522,7 @@ Table 2: Mean training and validation scores from 5-fold cross-validation. Vali
 <style type="text/css">
 </style>
 
+
 <table id="T_afe1a" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
@@ -2531,10 +2532,12 @@ Table 2: Mean training and validation scores from 5-fold cross-validation. Vali
 <th id="T_afe1a_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Validation</th>
 <th id="T_afe1a_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Gap</th>
 <th id="T_afe1a_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Validation Std</th>
+
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
+
 <td id="T_afe1a_row0_col0" class="data row0 col0">Dummy Classifier</td>
 <td id="T_afe1a_row0_col1" class="data row0 col1">Accuracy</td>
 <td id="T_afe1a_row0_col2" class="data row0 col2">0.678</td>
@@ -2613,6 +2616,7 @@ Table 2: Mean training and validation scores from 5-fold cross-validation. Vali
 <td id="T_afe1a_row9_col3" class="data row9 col3">0.769</td>
 <td id="T_afe1a_row9_col4" class="data row9 col4">0.057</td>
 <td id="T_afe1a_row9_col5" class="data row9 col5">0.060</td>
+
 </tr>
 </tbody>
 </table>
@@ -2645,6 +2649,7 @@ Table 3: Performance of both models on the held-out test set.
 <th id="T_8aeed_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Recall</th>
 <th id="T_8aeed_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">F1-score</th>
 <th id="T_8aeed_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">ROC-AUC</th>
+
 </tr>
 </thead>
 <tbody>
@@ -2686,7 +2691,6 @@ Figure 9: Confusion matrix of the logistic regression model on the test set
 </figcaption>
 </figure>
 </div>
-<p>We first compared a baseline Dummy Classifier with Logistic Regression using stratified 5-fold cross-validation on the training set (<a href="#tbl-cv" class="quarto-xref">Table 1</a>). Logistic Regression achieved a mean accuracy of 74.9%, recall of 44.4% and F1-score of 0.530. The Dummy Classifier, which always predicts survival, achieved 67.8% accuracy but a recall and F1-score of zero, because it never identifies a death.</p>
 <p>On the held-out test set (<a href="#tbl-test" class="quarto-xref">Table 3</a>), Logistic Regression achieved an accuracy of 73.3%, recall of 42.1% and F1-score of 0.50. On the same test set, the Dummy Classifier achieved an accuracy of 68.3%, but a recall and F1-score of zero. As shown in <a href="#fig-confusion" class="quarto-xref">Figure 9</a>, the model correctly identified 8 of the 19 patients who died, but missed the other 11. It also flagged 5 patients who survived as at risk of death, so of the 13 patients the model flagged, 8 actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.</p>
 </section>
 </section>
