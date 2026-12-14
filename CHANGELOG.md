@@ -23,3 +23,6 @@
 - **Peer review (@Jiyuan-Wong):** the report did not describe the follow-up period.
   Added its length and explained what `DEATH_EVENT = 0` means and its limitation.
   ([#116](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-41-Mortality-In-Heart-Failure-Patients/commit/d3e6d11f0c055abef5bdf32b2e167bc5754de357))
+- **Peer review (@Jiyuan-Wong):** only mean cross-validation scores were reported.
+  Added the standard deviation across folds and discussed it.
+  ([#117](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-41-Mortality-In-Heart-Failure-Patients/commit/NUMERO_COMPLETO))
