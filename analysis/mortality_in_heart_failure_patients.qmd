@@ -101,6 +101,21 @@ male_mortality = f"{death_by_sex[1]:.0%}"
 death_by_bp = patients.groupby("high_blood_pressure")["DEATH_EVENT"].mean()
 no_bp_mortality = f"{death_by_bp[0]:.0%}"
 bp_mortality = f"{death_by_bp[1]:.0%}"
+
+# Share of training patients who died
+train_death_rate = f"{patients['DEATH_EVENT'].mean():.0%}"
+
+# Age: the middle half of the patients, and the median
+age_q1 = f"{patients['age'].quantile(0.25):.0f}"
+age_q3 = f"{patients['age'].quantile(0.75):.0f}"
+age_middle = f"{patients['age'].median():.0f}"
+
+# Every column except the target is a predictor
+n_predictors = patients.shape[1] - 1
+
+# Size of each split
+train_share = f"{n_train / n_patients:.0%}"
+test_share = f"{1 - n_train / n_patients:.0%}"
 ```
 
 In this project, we asked whether we can predict if a patient with heart failure will die during the follow-up period from routinely collected clinical measurements. Using the Heart Failure Clinical Records data set of `{python} n_patients` patients with advanced heart failure, we trained a logistic regression model and compared it with a baseline model that always predicts survival. On the held-out test set, our model achieved an accuracy of `{python} accuracy`, a recall of `{python} recall` and an F1-score of `{python} f1`, correctly identifying `{python} n_found` of the `{python} n_deaths` patients who died. Although the model performs better than the baseline, its low recall means it misses most patients who died, so it is not reliable enough to guide clinical decisions on its own. Our results are limited by the small data set, which comes from a single hospital and includes only patients with advanced disease, and by the small number of deaths in the test set. Future work could explore other models and lower classification thresholds to identify more high-risk patients.
@@ -136,7 +151,7 @@ The dataset was prepared using the project's data preparation script. We checked
 
 The target variable, `DEATH_EVENT`, indicates whether a patient died during the follow-up period. We excluded `time` from the predictors to prevent data leakage, since follow-up time is directly related to the outcome.
 
-We split the data into training (80%) and test (20%) sets using stratified sampling and a random seed of 522. This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in `data/processed/` for subsequent analysis.
+We split the data into training (`{python} train_share`) and test (`{python} test_share`) sets using stratified sampling and a random seed of 522.This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in `data/processed/` for subsequent analysis.
 
 
 ## Exploratory Data Analysis: Patient Characteristics
@@ -145,7 +160,7 @@ We split the data into training (80%) and test (20%) sets using stratified sampl
 
 ![Distribution of Mortality Outcomes](../results/figures/target_distribution.png){#fig-target}
 
-About one third of the patients in the training set died (@fig-target).
+About `{python} train_death_rate` of the patients in the training set died (@fig-target).
 
 ### Reviewing Outliers and Reason for Not Ignoring Them
 
@@ -159,7 +174,7 @@ The two boxplots (@fig-cpk and @fig-platelets) revealed extreme values in both c
 
 ![Age Distribution of Heart Failure Patients](../results/figures/age_distribution.png){#fig-age}
 
-@fig-age shows that patients are predominantly between approximately 50 and 75 years old, with the highest concentration around 60–65 years. The distribution is weighted toward older adults, with relatively few patients above 80, which is consistent with heart failure being more common in older populations.
+@fig-age shows the ages of the patients in the training set: half of them are between `{python} age_q1` and `{python} age_q3` years old, with a median age of `{python} age_middle` years. The distribution is weighted toward older adults, with relatively few patients above 80, which is consistent with heart failure being more common in older populations.
 
 ### Heart Failure Patient distribution by sex
 
@@ -194,7 +209,7 @@ We first use a Dummy Classifier as a baseline to evaluate whether our classifica
 
 We use logistic regression as a starting point because it is a standard model for predicting binary outcomes, such as mortality, from clinical measurements. We chose a simple model because our training set has only `{python} n_train` observations, and a more complex model would be more likely to overfit. 
 
-Finally, we standardize all 11 predictors with StandardScaler before training the model, so that each feature has a mean of 0 and a standard deviation of 1. This is necessary because the predictors are on very different scales (for example, platelets are in the hundreds of thousands, while serum creatinine is around 1), and logistic regression is sensitive to the scale of its features. We apply the scaler to every predictor, including the binary ones, because we use a single scaler for the whole feature set. To prevent data leakage, we combine the scaler and the logistic regression in a single pipeline. During cross-validation, the scaler is fitted only on the training folds and then applied to the validation fold. In the same way, for the final evaluation, the scaler is fitted on the training set only and then applied to the test set.
+Finally, we standardize all `{python} n_predictors` predictors with StandardScaler before training the model, so that each feature has a mean of 0 and a standard deviation of 1. This is necessary because the predictors are on very different scales (for example, platelets are in the hundreds of thousands, while serum creatinine is around 1), and logistic regression is sensitive to the scale of its features. We apply the scaler to every predictor, including the binary ones, because we use a single scaler for the whole feature set. To prevent data leakage, we combine the scaler and the logistic regression in a single pipeline. During cross-validation, the scaler is fitted only on the training folds and then applied to the validation fold. In the same way, for the final evaluation, the scaler is fitted on the training set only and then applied to the test set.
 
 ## Model Evaluation
 
