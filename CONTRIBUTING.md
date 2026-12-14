@@ -237,47 +237,23 @@ Our project report is published through GitHub Pages so that readers can access 
 
 Whenever the report is updated:
 
-1. Re-render the report inside the Docker container.
-
-   For a Python project, run:
+1. Create a branch, then run the whole pipeline. It renders the report and
+   copies it to `docs/index.html`:
 
    ```bash
-   docker compose run --rm analysis-env uv run quarto render
+   docker compose run --rm analysis-env make all
    ```
 
-2. Ensure that the rendered HTML report is self-contained by enabling `embed-resources: true` in the Quarto HTML configuration.
-
-3. Create the `docs` directory if it does not already exist:
+2. Commit the files you changed together with the published report:
 
    ```bash
-   mkdir -p docs
-   ```
-
-4. Copy the newly rendered HTML report into `docs/index.html`:
-
-   ```bash
-   cp analysis/mortality_in_heart_failure_patients.html docs/index.html
-   ```
-
-   Replace the placeholder with the actual path to the rendered report.
-
-5. Create the `.nojekyll` file:
-
-   ```bash
-   touch docs/.nojekyll
-   ```
-
-6. Commit and push the updated report:
-
-   ```bash
-   git add docs/
+   git add docs/index.html
    git commit -m "Update published project report"
-   git push
+   git push -u origin your-branch-name
    ```
 
-7. Ensure that GitHub Pages is configured to deploy from the `main` branch and the `/docs` folder under the repository's Settings > Pages.
-
-8. Verify that the published report is accessible and that all figures and visualizations display correctly.
+3. Open a Pull Request. After it is merged, check that the report on GitHub
+   Pages (served from the `/docs` folder of `main`) displays correctly.
 
 **Important:** Every time the report is re-rendered, copy the latest HTML file into `docs/index.html` and push the changes so that the published report remains up to date.
 
@@ -317,7 +293,7 @@ To maintain consistency and reproducibility:
   the style without changing any files, run:
 
   ```bash
-  docker compose run --rm analysis-env uv run black --check scripts tests
+  docker compose run --rm analysis-env uv run black --check src scripts tests
   ```
 
   If black reports that a file would be reformatted, run the same command
