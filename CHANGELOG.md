@@ -20,3 +20,6 @@
 - **Peer review (@rachelyan419):** the test command in the README failed.
   Changed it to `uv run python -m pytest`.
   ([#100](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-41-Mortality-In-Heart-Failure-Patients/pull/100))
+- **Peer review (@Jiyuan-Wong):** the report did not describe the follow-up period.
+  Added its length and explained what `DEATH_EVENT = 0` means and its limitation.
+  ([#116](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-41-Mortality-In-Heart-Failure-Patients/commit/d3e6d11f0c055abef5bdf32b2e167bc5754de357))
