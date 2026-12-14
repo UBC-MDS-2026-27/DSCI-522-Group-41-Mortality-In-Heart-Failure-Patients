@@ -8,6 +8,10 @@ REPORT_QMD = analysis/mortality_in_heart_failure_patients.qmd
 REPORT_HTML = analysis/mortality_in_heart_failure_patients.html
 PUBLISHED_REPORT = docs/index.html
 
+# Python modules that the scripts import
+VALIDATION_CODE = $(wildcard scripts/validation/*.py)
+MODEL_CODE = src/evaluate_model.py src/plot_confusion_matrix.py
+
 # Run the complete pipeline and publish the report
 .PHONY: all
 all: publish
@@ -20,7 +24,7 @@ $(RAW_DATA): scripts/01_download_data.py
 		--write-to $(RAW_DATA)
 
 # Clean and split the raw dataset into training and test sets
-data/processed/.split.stamp: $(RAW_DATA) scripts/02_clean_split_data.py src/split_data.py Makefile
+data/processed/.split.stamp: $(RAW_DATA) scripts/02_clean_split_data.py src/split_data.py $(VALIDATION_CODE) Makefile
 	mkdir -p data/processed
 	uv run python scripts/02_clean_split_data.py
 	touch $@
@@ -34,7 +38,7 @@ results/.eda.stamp: data/processed/.split.stamp scripts/03_eda.py Makefile
 	touch $@
 
 # Train and evaluate the classification models
-results/.model.stamp: data/processed/.split.stamp scripts/04_fit_evaluate_model.py Makefile
+results/.model.stamp: data/processed/.split.stamp scripts/04_fit_evaluate_model.py $(MODEL_CODE) Makefile
 	uv run python scripts/04_fit_evaluate_model.py \
 		--train-input $(TRAIN_DATA) \
 		--test-input $(TEST_DATA) \
