@@ -228,7 +228,7 @@ The following table presents the mean 5-fold cross-validation performance of the
 import pandas as pd
 
 cv_results = pd.read_csv("../results/cross_validation_results.csv")
-cv_results
+cv_results.style.format(precision=3).hide(axis="index")
 ```
 
 The following table compares the mean training and validation scores of the Dummy Classifier and Logistic Regression across the 5 folds. The gap is the training score minus the validation score.
@@ -238,7 +238,8 @@ The following table compares the mean training and validation scores of the Dumm
 #| tbl-cap: "Mean training and validation scores from 5-fold cross-validation."
 
 train_val = pd.read_csv("../results/train_validation_results.csv")
-train_val
+train_val["Gap"] = train_val["Gap"].round(3) + 0
+train_val.style.format(precision=3).hide(axis="index")
 ```
 
 ### Test-set Evaluation
@@ -249,7 +250,7 @@ The following table presents the final Logistic Regression performance on the he
 #| label: tbl-test
 #| tbl-cap: "Logistic Regression performance on the held-out test set."
 test_results = pd.read_csv("../results/test_evaluation_results.csv")
-test_results
+test_results.style.format(precision=3).hide(axis="index")
 ```
 
 To assess overfitting, we also compared the training and validation scores of Logistic Regression (@tbl-train-val). The mean training accuracy was `{python} train_accuracy` and the mean validation accuracy was `{python} val_accuracy`, a gap of `{python} accuracy_gap` percentage points. For recall, the training score was `{python} train_recall` and the validation score was `{python} val_recall`, a gap of `{python} recall_gap` percentage points. The ROC-AUC was `{python} train_auc` in training and `{python} val_auc` in validation. These gaps are small to moderate, so the model shows only mild overfitting. The Dummy Classifier had the same training and validation scores, as expected, because it always predicts survival.
