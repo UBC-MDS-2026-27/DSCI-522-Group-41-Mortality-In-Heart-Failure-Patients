@@ -164,7 +164,7 @@ The dataset was prepared using the project's data preparation script. We checked
 
 The target variable, `DEATH_EVENT`, indicates whether a patient died during the follow-up period. We excluded `time` from the predictors to prevent data leakage, since follow-up time is directly related to the outcome.
 
-We split the data into training (`{python} train_share`) and test (`{python} test_share`) sets using stratified sampling and a random seed of 522.This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in `data/processed/` for subsequent analysis.
+We split the data into training (`{python} train_share`) and test (`{python} test_share`) sets using stratified sampling and a random seed of 522. This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in `data/processed/` for subsequent analysis.
 
 
 ## Exploratory Data Analysis: Patient Characteristics
@@ -291,7 +291,7 @@ The confusion matrix shows the number of correct and incorrect predictions made 
 We first compared a baseline Dummy Classifier with Logistic Regression using stratified 5-fold cross-validation on the training set (@tbl-cv). 
 Logistic Regression achieved a mean accuracy of `{python} val_accuracy`, recall of `{python} val_recall` and F1-score of `{python} val_f1`. The Dummy Classifier, which always predicts survival, achieved `{python} dummy_accuracy` accuracy but a recall and F1-score of zero, because it never identifies a death.
 
-On the held-out test set (@tbl-test), Logistic Regression achieved an accuracy of `{python} accuracy`, recall of `{python} recall` and F1-score of `{python} f1`. On the same test set, the Dummy Classifier achieved an accuracy of `{python} dummy_test_accuracy`, but a recall and F1-score of zero.As shown in @fig-confusion, the model correctly identified `{python} n_found` of the `{python} n_deaths` patients who died, but missed the other `{python} n_missed`. It also flagged `{python} n_false_alarms` patients who survived as at risk of death, so of the `{python} n_flagged` patients the model flagged, `{python} n_found` actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.
+On the held-out test set (@tbl-test), Logistic Regression achieved an accuracy of `{python} accuracy`, recall of `{python} recall` and F1-score of `{python} f1`. On the same test set, the Dummy Classifier achieved an accuracy of `{python} dummy_test_accuracy`, but a recall and F1-score of zero. As shown in @fig-confusion, the model correctly identified `{python} n_found` of the `{python} n_deaths` patients who died, but missed the other `{python} n_missed`. It also flagged `{python} n_false_alarms` patients who survived as at risk of death, so of the `{python} n_flagged` patients the model flagged, `{python} n_found` actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.
 
 
 
