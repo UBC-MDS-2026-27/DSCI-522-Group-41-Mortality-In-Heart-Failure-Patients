@@ -39,9 +39,7 @@ def split_data(df, test_size=0.2, random_state=522):
     ]
 
     if missing_columns:
-        raise ValueError(
-            f"Missing required columns: {missing_columns}"
-        )
+        raise ValueError(f"Missing required columns: {missing_columns}")
 
     # Separate predictors and target
     X = df.drop(columns=["DEATH_EVENT", "time"])
