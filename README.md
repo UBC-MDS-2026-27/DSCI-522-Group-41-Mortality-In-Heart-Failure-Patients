@@ -148,7 +148,7 @@ The tests/ folder contains unit tests for the data validation checks and model f
 Run the tests inside the Docker environment:
 
 ```bash
-docker compose run --rm analysis-env uv run pytest
+docker compose run --rm analysis-env uv run python -m pytest
 ```
 
 ### 8. Stopping the container
