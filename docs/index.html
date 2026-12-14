@@ -2306,7 +2306,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <section id="dataset-description" class="level2">
 <h2 class="anchored" data-anchor-id="dataset-description">Dataset Description</h2>
 <p>The data set used in this report is the Heart Failure Clinical Records data set from the UCI Machine Learning Repository <span class="citation" data-cites="uci2020">(<a href="#ref-uci2020" role="doc-biblioref"><em>Heart Failure Clinical Records</em> 2020</a>)</span>, originally collected by <span class="citation" data-cites="ahmad2017">Ahmad et al. (<a href="#ref-ahmad2017" role="doc-biblioref">2017</a>)</span>. It contains the medical records of 299 patients admitted to the Institute of Cardiology and Allied Hospital in Faisalabad, Pakistan, between April and December 2015. All patients were aged 40 or older, had left ventricular systolic dysfunction, and were classified as New York Heart Association (NYHA) class III or IV <span class="citation" data-cites="ahmad2017">(<a href="#ref-ahmad2017" role="doc-biblioref">Ahmad et al. 2017</a>)</span>. The NYHA classification grades heart failure severity from class I (no limitation of physical activity) to class IV (symptoms at rest), so classes III and IV represent patients with advanced disease <span class="citation" data-cites="aha_nyha">(<a href="#ref-aha_nyha" role="doc-biblioref">American Heart Association, n.d.</a>)</span>.</p>
-<p>Each row represents one patient. The available variables are age, anaemia, creatinine phosphokinase (CPK), diabetes, ejection fraction, high blood pressure, platelets, serum creatinine, serum sodium, sex, smoking status, and follow-up time. The target variable is whether the patient died during the follow-up period (death event), coded as 1 if the patient died and 0 otherwise. Follow-up time is excluded as a predictor because it is directly linked to the outcome: patients who died early necessarily have shorter follow-up times, so including it would leak information about the target. This question can be addressed with this data set because it contains a clearly defined binary outcome and clinical measurements that are routinely collected in practice. However, because the data come from 299 patients with advanced heart failure at a single hospital, the results may not generalize to patients with milder disease or to other populations.</p>
+<p>Each row represents one patient. The available variables are age, anaemia, creatinine phosphokinase (CPK), diabetes, ejection fraction, high blood pressure, platelets, serum creatinine, serum sodium, sex, smoking status, and follow-up time. The target variable is whether the patient died during the follow-up period (death event), coded as 1 if the patient died and 0 otherwise. Patients were followed for between 4 and 285 days, with a median of 115 days. A value of 0 therefore means only that the patient had not died by the end of their own follow-up, not that they survived for any fixed period. Follow-up time is excluded as a predictor because it is directly linked to the outcome: patients who died early necessarily have shorter follow-up times, so including it would leak information about the target. This question can be addressed with this data set because it contains a clearly defined binary outcome and clinical measurements that are routinely collected in practice. However, because the data come from 299 patients with advanced heart failure at a single hospital, the results may not generalize to patients with milder disease or to other populations.</p>
 </section>
 </section>
 <section id="methods" class="level1">
@@ -2316,7 +2316,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <p>The Heart Failure Clinical Records dataset was downloaded from the UCI Machine Learning Repository and saved in the project’s <code>data/raw/</code> directory.</p>
 <p>The dataset was prepared using the project’s data preparation script. We checked the required columns, inspected missing values and duplicate observations, and separated the predictors from the target variable.</p>
 <p>The target variable, <code>DEATH_EVENT</code>, indicates whether a patient died during the follow-up period. We excluded <code>time</code> from the predictors to prevent data leakage, since follow-up time is directly related to the outcome.</p>
-<p>We split the data into training (80%) and test (20%) sets using stratified sampling and a random seed of 522. This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in <code>data/processed/</code> for subsequent analysis.</p>
+<p>We split the data into training (80%) and test (20%) sets using stratified sampling and a random seed of 522.This preserved the proportion of mortality outcomes in both sets. The processed datasets were saved in <code>data/processed/</code> for subsequent analysis.</p>
 </section>
 <section id="exploratory-data-analysis-patient-characteristics" class="level2">
 <h2 class="anchored" data-anchor-id="exploratory-data-analysis-patient-characteristics">Exploratory Data Analysis: Patient Characteristics</h2>
@@ -2332,7 +2332,7 @@ Figure 1: Distribution of Mortality Outcomes
 </figcaption>
 </figure>
 </div>
-<p>About one third of the patients in the training set died (<a href="#fig-target" class="quarto-xref">Figure 1</a>).</p>
+<p>About 32% of the patients in the training set died (<a href="#fig-target" class="quarto-xref">Figure 1</a>).</p>
 </section>
 <section id="reviewing-outliers-and-reason-for-not-ignoring-them" class="level3">
 <h3 class="anchored" data-anchor-id="reviewing-outliers-and-reason-for-not-ignoring-them">Reviewing Outliers and Reason for Not Ignoring Them</h3>
@@ -2370,7 +2370,7 @@ Figure 4: Age Distribution of Heart Failure Patients
 </figcaption>
 </figure>
 </div>
-<p><a href="#fig-age" class="quarto-xref">Figure 4</a> shows that patients are predominantly between approximately 50 and 75 years old, with the highest concentration around 60–65 years. The distribution is weighted toward older adults, with relatively few patients above 80, which is consistent with heart failure being more common in older populations.</p>
+<p><a href="#fig-age" class="quarto-xref">Figure 4</a> shows the ages of the patients in the training set: half of them are between 51 and 70 years old, with a median age of 60 years. The distribution is weighted toward older adults, with relatively few patients above 80, which is consistent with heart failure being more common in older populations.</p>
 </section>
 <section id="heart-failure-patient-distribution-by-sex" class="level3">
 <h3 class="anchored" data-anchor-id="heart-failure-patient-distribution-by-sex">Heart Failure Patient distribution by sex</h3>
@@ -2453,7 +2453,7 @@ Figure 8: Mortality Proportion by High Blood Pressure Status
 </ul>
 <section id="final-test-evaluation" class="level3">
 <h3 class="anchored" data-anchor-id="final-test-evaluation">Final Test Evaluation</h3>
-<p>After comparing the models using cross-validation, we evaluate Logistic Regression on the held-out test set.</p>
+<p>After comparing the models using cross-validation, we evaluate both models on the same held-out test set.</p>
 </section>
 </section>
 </section>
@@ -2475,33 +2475,33 @@ Table 1: Mean 5-fold cross-validation scores on the training set.
 <style type="text/css">
 </style>
 
-<table id="T_dc22e" class="cell caption-top table table-sm table-striped small">
+<table id="T_f7ca3" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_dc22e_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Model</th>
-<th id="T_dc22e_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Accuracy</th>
-<th id="T_dc22e_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Precision</th>
-<th id="T_dc22e_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Recall</th>
-<th id="T_dc22e_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">F1-score</th>
-<th id="T_dc22e_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">ROC-AUC</th>
+<th id="T_f7ca3_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Model</th>
+<th id="T_f7ca3_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Accuracy</th>
+<th id="T_f7ca3_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Precision</th>
+<th id="T_f7ca3_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Recall</th>
+<th id="T_f7ca3_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">F1-score</th>
+<th id="T_f7ca3_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">ROC-AUC</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_dc22e_row0_col0" class="data row0 col0">Dummy Classifier</td>
-<td id="T_dc22e_row0_col1" class="data row0 col1">0.678</td>
-<td id="T_dc22e_row0_col2" class="data row0 col2">0.000</td>
-<td id="T_dc22e_row0_col3" class="data row0 col3">0.000</td>
-<td id="T_dc22e_row0_col4" class="data row0 col4">0.000</td>
-<td id="T_dc22e_row0_col5" class="data row0 col5">0.500</td>
+<td id="T_f7ca3_row0_col0" class="data row0 col0">Dummy Classifier</td>
+<td id="T_f7ca3_row0_col1" class="data row0 col1">0.678</td>
+<td id="T_f7ca3_row0_col2" class="data row0 col2">0.000</td>
+<td id="T_f7ca3_row0_col3" class="data row0 col3">0.000</td>
+<td id="T_f7ca3_row0_col4" class="data row0 col4">0.000</td>
+<td id="T_f7ca3_row0_col5" class="data row0 col5">0.500</td>
 </tr>
 <tr class="even">
-<td id="T_dc22e_row1_col0" class="data row1 col0">Logistic Regression</td>
-<td id="T_dc22e_row1_col1" class="data row1 col1">0.749</td>
-<td id="T_dc22e_row1_col2" class="data row1 col2">0.665</td>
-<td id="T_dc22e_row1_col3" class="data row1 col3">0.444</td>
-<td id="T_dc22e_row1_col4" class="data row1 col4">0.530</td>
-<td id="T_dc22e_row1_col5" class="data row1 col5">0.769</td>
+<td id="T_f7ca3_row1_col0" class="data row1 col0">Logistic Regression</td>
+<td id="T_f7ca3_row1_col1" class="data row1 col1">0.749</td>
+<td id="T_f7ca3_row1_col2" class="data row1 col2">0.665</td>
+<td id="T_f7ca3_row1_col3" class="data row1 col3">0.444</td>
+<td id="T_f7ca3_row1_col4" class="data row1 col4">0.530</td>
+<td id="T_f7ca3_row1_col5" class="data row1 col5">0.769</td>
 </tr>
 </tbody>
 </table>
@@ -2515,93 +2515,104 @@ Table 1: Mean 5-fold cross-validation scores on the training set.
 <div id="tbl-train-val" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-train-val-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 2: Mean training and validation scores from 5-fold cross-validation.
+Table 2: Mean training and validation scores from 5-fold cross-validation. Validation Std is the standard deviation across folds.
 </figcaption>
 <div aria-describedby="tbl-train-val-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-display" data-execution_count="3">
 <style type="text/css">
 </style>
 
-<table id="T_f4f35" class="cell caption-top table table-sm table-striped small">
+<table id="T_189e4" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_f4f35_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Model</th>
-<th id="T_f4f35_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Metric</th>
-<th id="T_f4f35_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Train</th>
-<th id="T_f4f35_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Validation</th>
-<th id="T_f4f35_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Gap</th>
+<th id="T_189e4_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Model</th>
+<th id="T_189e4_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Metric</th>
+<th id="T_189e4_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Train</th>
+<th id="T_189e4_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Validation</th>
+<th id="T_189e4_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Gap</th>
+<th id="T_189e4_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Validation Std</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_f4f35_row0_col0" class="data row0 col0">Dummy Classifier</td>
-<td id="T_f4f35_row0_col1" class="data row0 col1">Accuracy</td>
-<td id="T_f4f35_row0_col2" class="data row0 col2">0.678</td>
-<td id="T_f4f35_row0_col3" class="data row0 col3">0.678</td>
-<td id="T_f4f35_row0_col4" class="data row0 col4">0.000</td>
+<td id="T_189e4_row0_col0" class="data row0 col0">Dummy Classifier</td>
+<td id="T_189e4_row0_col1" class="data row0 col1">Accuracy</td>
+<td id="T_189e4_row0_col2" class="data row0 col2">0.678</td>
+<td id="T_189e4_row0_col3" class="data row0 col3">0.678</td>
+<td id="T_189e4_row0_col4" class="data row0 col4">0.000</td>
+<td id="T_189e4_row0_col5" class="data row0 col5">0.009</td>
 </tr>
 <tr class="even">
-<td id="T_f4f35_row1_col0" class="data row1 col0">Dummy Classifier</td>
-<td id="T_f4f35_row1_col1" class="data row1 col1">Precision</td>
-<td id="T_f4f35_row1_col2" class="data row1 col2">0.000</td>
-<td id="T_f4f35_row1_col3" class="data row1 col3">0.000</td>
-<td id="T_f4f35_row1_col4" class="data row1 col4">0.000</td>
+<td id="T_189e4_row1_col0" class="data row1 col0">Dummy Classifier</td>
+<td id="T_189e4_row1_col1" class="data row1 col1">Precision</td>
+<td id="T_189e4_row1_col2" class="data row1 col2">0.000</td>
+<td id="T_189e4_row1_col3" class="data row1 col3">0.000</td>
+<td id="T_189e4_row1_col4" class="data row1 col4">0.000</td>
+<td id="T_189e4_row1_col5" class="data row1 col5">0.000</td>
 </tr>
 <tr class="odd">
-<td id="T_f4f35_row2_col0" class="data row2 col0">Dummy Classifier</td>
-<td id="T_f4f35_row2_col1" class="data row2 col1">Recall</td>
-<td id="T_f4f35_row2_col2" class="data row2 col2">0.000</td>
-<td id="T_f4f35_row2_col3" class="data row2 col3">0.000</td>
-<td id="T_f4f35_row2_col4" class="data row2 col4">0.000</td>
+<td id="T_189e4_row2_col0" class="data row2 col0">Dummy Classifier</td>
+<td id="T_189e4_row2_col1" class="data row2 col1">Recall</td>
+<td id="T_189e4_row2_col2" class="data row2 col2">0.000</td>
+<td id="T_189e4_row2_col3" class="data row2 col3">0.000</td>
+<td id="T_189e4_row2_col4" class="data row2 col4">0.000</td>
+<td id="T_189e4_row2_col5" class="data row2 col5">0.000</td>
 </tr>
 <tr class="even">
-<td id="T_f4f35_row3_col0" class="data row3 col0">Dummy Classifier</td>
-<td id="T_f4f35_row3_col1" class="data row3 col1">F1-score</td>
-<td id="T_f4f35_row3_col2" class="data row3 col2">0.000</td>
-<td id="T_f4f35_row3_col3" class="data row3 col3">0.000</td>
-<td id="T_f4f35_row3_col4" class="data row3 col4">0.000</td>
+<td id="T_189e4_row3_col0" class="data row3 col0">Dummy Classifier</td>
+<td id="T_189e4_row3_col1" class="data row3 col1">F1-score</td>
+<td id="T_189e4_row3_col2" class="data row3 col2">0.000</td>
+<td id="T_189e4_row3_col3" class="data row3 col3">0.000</td>
+<td id="T_189e4_row3_col4" class="data row3 col4">0.000</td>
+<td id="T_189e4_row3_col5" class="data row3 col5">0.000</td>
 </tr>
 <tr class="odd">
-<td id="T_f4f35_row4_col0" class="data row4 col0">Dummy Classifier</td>
-<td id="T_f4f35_row4_col1" class="data row4 col1">ROC-AUC</td>
-<td id="T_f4f35_row4_col2" class="data row4 col2">0.500</td>
-<td id="T_f4f35_row4_col3" class="data row4 col3">0.500</td>
-<td id="T_f4f35_row4_col4" class="data row4 col4">0.000</td>
+<td id="T_189e4_row4_col0" class="data row4 col0">Dummy Classifier</td>
+<td id="T_189e4_row4_col1" class="data row4 col1">ROC-AUC</td>
+<td id="T_189e4_row4_col2" class="data row4 col2">0.500</td>
+<td id="T_189e4_row4_col3" class="data row4 col3">0.500</td>
+<td id="T_189e4_row4_col4" class="data row4 col4">0.000</td>
+<td id="T_189e4_row4_col5" class="data row4 col5">0.000</td>
 </tr>
 <tr class="even">
-<td id="T_f4f35_row5_col0" class="data row5 col0">Logistic Regression</td>
-<td id="T_f4f35_row5_col1" class="data row5 col1">Accuracy</td>
-<td id="T_f4f35_row5_col2" class="data row5 col2">0.781</td>
-<td id="T_f4f35_row5_col3" class="data row5 col3">0.749</td>
-<td id="T_f4f35_row5_col4" class="data row5 col4">0.032</td>
+<td id="T_189e4_row5_col0" class="data row5 col0">Logistic Regression</td>
+<td id="T_189e4_row5_col1" class="data row5 col1">Accuracy</td>
+<td id="T_189e4_row5_col2" class="data row5 col2">0.781</td>
+<td id="T_189e4_row5_col3" class="data row5 col3">0.749</td>
+<td id="T_189e4_row5_col4" class="data row5 col4">0.032</td>
+<td id="T_189e4_row5_col5" class="data row5 col5">0.062</td>
 </tr>
 <tr class="odd">
-<td id="T_f4f35_row6_col0" class="data row6 col0">Logistic Regression</td>
-<td id="T_f4f35_row6_col1" class="data row6 col1">Precision</td>
-<td id="T_f4f35_row6_col2" class="data row6 col2">0.716</td>
-<td id="T_f4f35_row6_col3" class="data row6 col3">0.665</td>
-<td id="T_f4f35_row6_col4" class="data row6 col4">0.051</td>
+<td id="T_189e4_row6_col0" class="data row6 col0">Logistic Regression</td>
+<td id="T_189e4_row6_col1" class="data row6 col1">Precision</td>
+<td id="T_189e4_row6_col2" class="data row6 col2">0.716</td>
+<td id="T_189e4_row6_col3" class="data row6 col3">0.665</td>
+<td id="T_189e4_row6_col4" class="data row6 col4">0.051</td>
+<td id="T_189e4_row6_col5" class="data row6 col5">0.145</td>
 </tr>
 <tr class="even">
-<td id="T_f4f35_row7_col0" class="data row7 col0">Logistic Regression</td>
-<td id="T_f4f35_row7_col1" class="data row7 col1">Recall</td>
-<td id="T_f4f35_row7_col2" class="data row7 col2">0.533</td>
-<td id="T_f4f35_row7_col3" class="data row7 col3">0.444</td>
-<td id="T_f4f35_row7_col4" class="data row7 col4">0.089</td>
+<td id="T_189e4_row7_col0" class="data row7 col0">Logistic Regression</td>
+<td id="T_189e4_row7_col1" class="data row7 col1">Recall</td>
+<td id="T_189e4_row7_col2" class="data row7 col2">0.533</td>
+<td id="T_189e4_row7_col3" class="data row7 col3">0.444</td>
+<td id="T_189e4_row7_col4" class="data row7 col4">0.089</td>
+<td id="T_189e4_row7_col5" class="data row7 col5">0.120</td>
 </tr>
 <tr class="odd">
-<td id="T_f4f35_row8_col0" class="data row8 col0">Logistic Regression</td>
-<td id="T_f4f35_row8_col1" class="data row8 col1">F1-score</td>
-<td id="T_f4f35_row8_col2" class="data row8 col2">0.611</td>
-<td id="T_f4f35_row8_col3" class="data row8 col3">0.530</td>
-<td id="T_f4f35_row8_col4" class="data row8 col4">0.081</td>
+<td id="T_189e4_row8_col0" class="data row8 col0">Logistic Regression</td>
+<td id="T_189e4_row8_col1" class="data row8 col1">F1-score</td>
+<td id="T_189e4_row8_col2" class="data row8 col2">0.611</td>
+<td id="T_189e4_row8_col3" class="data row8 col3">0.530</td>
+<td id="T_189e4_row8_col4" class="data row8 col4">0.081</td>
+<td id="T_189e4_row8_col5" class="data row8 col5">0.125</td>
 </tr>
 <tr class="even">
-<td id="T_f4f35_row9_col0" class="data row9 col0">Logistic Regression</td>
-<td id="T_f4f35_row9_col1" class="data row9 col1">ROC-AUC</td>
-<td id="T_f4f35_row9_col2" class="data row9 col2">0.826</td>
-<td id="T_f4f35_row9_col3" class="data row9 col3">0.769</td>
-<td id="T_f4f35_row9_col4" class="data row9 col4">0.057</td>
+<td id="T_189e4_row9_col0" class="data row9 col0">Logistic Regression</td>
+<td id="T_189e4_row9_col1" class="data row9 col1">ROC-AUC</td>
+<td id="T_189e4_row9_col2" class="data row9 col2">0.826</td>
+<td id="T_189e4_row9_col3" class="data row9 col3">0.769</td>
+<td id="T_189e4_row9_col4" class="data row9 col4">0.057</td>
+<td id="T_189e4_row9_col5" class="data row9 col5">0.060</td>
 </tr>
 </tbody>
 </table>
@@ -2613,37 +2624,45 @@ Table 2: Mean training and validation scores from 5-fold cross-validation.
 </section>
 <section id="test-set-evaluation" class="level3">
 <h3 class="anchored" data-anchor-id="test-set-evaluation">Test-set Evaluation</h3>
-<p>The following table presents the final Logistic Regression performance on the held-out test set.</p>
+<p>The following table presents the performance of both models on the same held-out test set.</p>
 <div class="cell" data-execution_count="4">
 <div id="tbl-test" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-test-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 3: Logistic Regression performance on the held-out test set.
+Table 3: Performance of both models on the held-out test set.
 </figcaption>
 <div aria-describedby="tbl-test-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-display" data-execution_count="4">
 <style type="text/css">
 </style>
 
-<table id="T_3432f" class="cell caption-top table table-sm table-striped small">
+<table id="T_5f38f" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_3432f_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Model</th>
-<th id="T_3432f_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Accuracy</th>
-<th id="T_3432f_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Precision</th>
-<th id="T_3432f_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Recall</th>
-<th id="T_3432f_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">F1-score</th>
-<th id="T_3432f_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">ROC-AUC</th>
+<th id="T_5f38f_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Model</th>
+<th id="T_5f38f_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Accuracy</th>
+<th id="T_5f38f_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Precision</th>
+<th id="T_5f38f_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Recall</th>
+<th id="T_5f38f_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">F1-score</th>
+<th id="T_5f38f_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">ROC-AUC</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_3432f_row0_col0" class="data row0 col0">Logistic Regression</td>
-<td id="T_3432f_row0_col1" class="data row0 col1">0.733</td>
-<td id="T_3432f_row0_col2" class="data row0 col2">0.615</td>
-<td id="T_3432f_row0_col3" class="data row0 col3">0.421</td>
-<td id="T_3432f_row0_col4" class="data row0 col4">0.500</td>
-<td id="T_3432f_row0_col5" class="data row0 col5">0.757</td>
+<td id="T_5f38f_row0_col0" class="data row0 col0">Dummy Classifier</td>
+<td id="T_5f38f_row0_col1" class="data row0 col1">0.683</td>
+<td id="T_5f38f_row0_col2" class="data row0 col2">0.000</td>
+<td id="T_5f38f_row0_col3" class="data row0 col3">0.000</td>
+<td id="T_5f38f_row0_col4" class="data row0 col4">0.000</td>
+<td id="T_5f38f_row0_col5" class="data row0 col5">0.500</td>
+</tr>
+<tr class="even">
+<td id="T_5f38f_row1_col0" class="data row1 col0">Logistic Regression</td>
+<td id="T_5f38f_row1_col1" class="data row1 col1">0.733</td>
+<td id="T_5f38f_row1_col2" class="data row1 col2">0.615</td>
+<td id="T_5f38f_row1_col3" class="data row1 col3">0.421</td>
+<td id="T_5f38f_row1_col4" class="data row1 col4">0.500</td>
+<td id="T_5f38f_row1_col5" class="data row1 col5">0.757</td>
 </tr>
 </tbody>
 </table>
@@ -2652,7 +2671,7 @@ Table 3: Logistic Regression performance on the held-out test set.
 </figure>
 </div>
 </div>
-<p>To assess overfitting, we also compared the training and validation scores of Logistic Regression (<a href="#tbl-train-val" class="quarto-xref">Table 2</a>). The mean training accuracy was 78.1% and the mean validation accuracy was 74.9%, a gap of 3.2 percentage points. For recall, the training score was 53.3% and the validation score was 44.4%, a gap of 8.9 percentage points. The ROC-AUC was 0.826 in training and 0.769 in validation. These gaps are small to moderate, so the model shows only mild overfitting. The Dummy Classifier had the same training and validation scores, as expected, because it always predicts survival.</p>
+<p>To assess overfitting, we also compared the training and validation scores of Logistic Regression (<a href="#tbl-train-val" class="quarto-xref">Table 2</a>). The mean training accuracy was 78.1% and the mean validation accuracy was 74.9%, a gap of 3.2 percentage points. For recall, the training score was 53.3% and the validation score was 44.4%, a gap of 8.9 percentage points. The ROC-AUC was 0.826 in training and 0.769 in validation. These gaps are small to moderate, so the model shows only mild overfitting. The Dummy Classifier had the same training and validation scores, as expected, because it always predicts survival. The validation scores also varied considerably between folds: the standard deviation was 12.0 percentage points for recall and 0.125 for F1-score. With so few deaths in each fold, these means are uncertain estimates of how the model would perform on new patients.</p>
 </section>
 <section id="confusion-matrix" class="level3">
 <h3 class="anchored" data-anchor-id="confusion-matrix">Confusion Matrix</h3>
@@ -2668,17 +2687,17 @@ Figure 9: Confusion matrix of the logistic regression model on the test set
 </figure>
 </div>
 <p>We first compared a baseline Dummy Classifier with Logistic Regression using stratified 5-fold cross-validation on the training set (<a href="#tbl-cv" class="quarto-xref">Table 1</a>). Logistic Regression achieved a mean accuracy of 74.9%, recall of 44.4% and F1-score of 0.530. The Dummy Classifier, which always predicts survival, achieved 67.8% accuracy but a recall and F1-score of zero, because it never identifies a death.</p>
-<p>On the held-out test set (<a href="#tbl-test" class="quarto-xref">Table 3</a>), Logistic Regression achieved an accuracy of 73.3%, recall of 42.1% and F1-score of 0.50. As shown in <a href="#fig-confusion" class="quarto-xref">Figure 9</a>, the model correctly identified 8 of the 19 patients who died, but missed the other 11. It also flagged 5 patients who survived as at risk of death, so of the 13 patients the model flagged, 8 actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.</p>
+<p>On the held-out test set (<a href="#tbl-test" class="quarto-xref">Table 3</a>), Logistic Regression achieved an accuracy of 73.3%, recall of 42.1% and F1-score of 0.50. On the same test set, the Dummy Classifier achieved an accuracy of 68.3%, but a recall and F1-score of zero.As shown in <a href="#fig-confusion" class="quarto-xref">Figure 9</a>, the model correctly identified 8 of the 19 patients who died, but missed the other 11. It also flagged 5 patients who survived as at risk of death, so of the 13 patients the model flagged, 8 actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.</p>
 </section>
 </section>
 </section>
 <section id="discussion" class="level1">
 <h1>Discussion</h1>
-<p>Our research question was whether we can predict if a patient with heart failure will die during the follow-up period using their clinical characteristics. Our logistic regression model did better than the baseline model, which always predicts that the patient survives. However, the model is not good enough to answer our question with confidence. On the test set, it had an accuracy of 73.3%, but this is only a little higher than the 67.8% accuracy the baseline achieved by always predicting survival. More importantly, the recall was 42.1%: the model correctly identified only 8 of the 19 patients who died, and missed the other 11.</p>
+<p>Our research question was whether we can predict if a patient with heart failure will die during the follow-up period using their clinical characteristics. Our logistic regression model did better than the baseline model, which always predicts that the patient survives. However, the model is not good enough to answer our question with confidence. On the test set, it had an accuracy of 73.3%, but this is only a little higher than the 68.3% accuracy of the baseline on the same test set. More importantly, the recall was 42.1%: the model correctly identified only 8 of the 19 patients who died, and missed the other 11.</p>
 <p>The training and validation scores of Logistic Regression were fairly close (<a href="#tbl-train-val" class="quarto-xref">Table 2</a>), so the model does not seem to overfit much. The validation scores were also close to the test-set scores (for example, a recall of 44.4% in validation and 42.1% in the test set), which suggests that the model should perform in a similar way on new patients from this population. However, the recall was low even on the training data (53.3%), so the problem is not that the model memorizes the training set, but that it is too simple, or that the clinical measurements do not separate the patients well, to identify most of the patients who died.</p>
 <p>In a real clinical setting, missing a patient who later dies is much worse than flagging a patient who survives. A missed patient might not get closer follow-up or changes to their treatment in time. If our model were used to decide which patients need more attention, more than half of the patients at highest risk would be missed. Our exploratory analysis helps explain why. Patients who died were slightly older and more often had high blood pressure, but the distributions for the two groups overlapped substantially, and the death rate was almost the same for men and women. This means no single measurement clearly separated patients who died from those who survived, which made the prediction difficult.</p>
 <p>We expected the model to perform better, because previous studies with this data set found that serum creatinine and ejection fraction can predict survival well <span class="citation" data-cites="chicco2020">(<a href="#ref-chicco2020" role="doc-biblioref">Chicco and Jurman 2020</a>)</span> and identified several significant risk factors <span class="citation" data-cites="ahmad2017">(<a href="#ref-ahmad2017" role="doc-biblioref">Ahmad et al. 2017</a>)</span>. The low recall suggests that a simple logistic regression with the default settings is not enough to capture these relationships, or that our test set was too small to show the model’s real performance.</p>
-<p>Our analysis has several limitations. The data set is small (299 patients) and comes from a single hospital in Pakistan, and all patients had advanced heart failure (NYHA class III or IV), so our results may not apply to patients with milder disease or to other populations. Our test set had only 19 deaths, so our recall estimate could change a lot with a different split. We used the default classification threshold of 0.5, which is not ideal when missing a death is more costly than a false alarm. We kept the extreme values of creatinine phosphokinase and platelets because they may be real measurements, but they could affect the model. Finally, our model shows associations, not causes: for example, it cannot tell us that high blood pressure causes death.</p>
+<p>Our analysis has several limitations. The data set is small (299 patients) and comes from a single hospital in Pakistan, and all patients had advanced heart failure (NYHA class III or IV), so our results may not apply to patients with milder disease or to other populations. Our test set had only 19 deaths, so our recall estimate could change a lot with a different split. We used the default classification threshold of 0.5, which is not ideal when missing a death is more costly than a false alarm. We kept the extreme values of creatinine phosphokinase and platelets because they may be real measurements, but they could affect the model. Finally, our model shows associations, not causes: for example, it cannot tell us that high blood pressure causes death. The length of follow-up also differs between patients, so some patients recorded as 0 may have died after their follow-up ended, and our model cannot predict the risk of death within a specific time frame.</p>
 <p>Because of the low recall, our model should not be used on its own to make decisions about patient care. At most, it could support clinicians as one extra piece of information, together with their own judgement. A better model could help hospitals decide which patients need closer follow-up and earlier treatment, which matters because treatment that follows clinical guidelines can extend life but takes months to show its full benefit <span class="citation" data-cites="cardiacbc">(<a href="#ref-cardiacbc" role="doc-biblioref">Cardiac Services BC, n.d.</a>)</span>.</p>
 <p>This work leads to several future questions. Could lowering the classification threshold increase recall without creating too many false alarms? Would other models, such as random forests, perform better? Which clinical measurements contribute most to the model’s predictions? And would a model trained on a larger data set, from several hospitals and with patients at different stages of heart failure, perform better and apply more broadly?</p>
 </section>
@@ -2689,7 +2708,7 @@ Figure 9: Confusion matrix of the logistic regression model on the test set
 Ahmad, Tanvir, Assia Munir, Sajjad Haider Bhatti, Muhammad Aftab, and Muhammad Ali Raza. 2017. <span>“Survival Analysis of Heart Failure Patients: A Case Study.”</span> <em>PLOS ONE</em> 12 (7): e0181001. <a href="https://doi.org/10.1371/journal.pone.0181001">https://doi.org/10.1371/journal.pone.0181001</a>.
 </div>
 <div id="ref-aha_nyha" class="csl-entry" role="listitem">
-American Heart Association. n.d. <em>Classes and Stages of Heart Failure</em>. <a href="https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure" class="uri">Https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure</a>. <a href="https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure">https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure</a>.
+American Heart Association. n.d. <em>Classes and Stages of Heart Failure</em>. <a href="https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure">https://www.heart.org/en/health-topics/heart-failure/what-is-heart-failure/classes-of-heart-failure</a>.
 </div>
 <div id="ref-bcguidelines2023" class="csl-entry" role="listitem">
 BC Ministry of Health. 2023. <em>Heart Failure – Diagnosis and Management</em>. BC Guidelines. <a href="https://www2.gov.bc.ca/gov/content/health/practitioner-professional-resources/bc-guidelines/heart-failure-chronic">https://www2.gov.bc.ca/gov/content/health/practitioner-professional-resources/bc-guidelines/heart-failure-chronic</a>.
