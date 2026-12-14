@@ -34,7 +34,9 @@ raw = pd.read_csv("../data/raw/heart_failure_clinical_records_dataset.csv")
 n_patients = len(raw)
 
 # Test set metrics
-test = pd.read_csv("../results/test_evaluation_results.csv").iloc[0]
+test_scores = pd.read_csv("../results/test_evaluation_results.csv").set_index("Model")
+test = test_scores.loc["Logistic Regression"]
+dummy_test_accuracy = f"{test_scores.loc['Dummy Classifier', 'Accuracy']:.1%}"
 
 accuracy = f"{test['Accuracy']:.1%}"
 recall = f"{test['Recall']:.1%}"
@@ -235,8 +237,7 @@ We evaluate the Dummy Classifier and Logistic Regression using stratified 5-fold
 
 ### Final Test Evaluation
 
-After comparing the models using cross-validation, we evaluate Logistic Regression on the held-out test set.
-
+After comparing the models using cross-validation, we evaluate both models on the same held-out test set.
 
 # Results
 
@@ -270,11 +271,11 @@ train_val.style.format(precision=3).hide(axis="index")
 
 ### Test-set Evaluation
 
-The following table presents the final Logistic Regression performance on the held-out test set.
+The following table presents the performance of both models on the same held-out test set.
 
 ```{python}
 #| label: tbl-test
-#| tbl-cap: "Logistic Regression performance on the held-out test set."
+#| tbl-cap: "Performance of both models on the held-out test set."
 test_results = pd.read_csv("../results/test_evaluation_results.csv")
 test_results.style.format(precision=3).hide(axis="index")
 ```
@@ -290,11 +291,13 @@ The confusion matrix shows the number of correct and incorrect predictions made 
 We first compared a baseline Dummy Classifier with Logistic Regression using stratified 5-fold cross-validation on the training set (@tbl-cv). 
 Logistic Regression achieved a mean accuracy of `{python} val_accuracy`, recall of `{python} val_recall` and F1-score of `{python} val_f1`. The Dummy Classifier, which always predicts survival, achieved `{python} dummy_accuracy` accuracy but a recall and F1-score of zero, because it never identifies a death.
 
-On the held-out test set (@tbl-test), Logistic Regression achieved an accuracy of `{python} accuracy`, recall of `{python} recall` and F1-score of `{python} f1`. As shown in @fig-confusion, the model correctly identified `{python} n_found` of the `{python} n_deaths` patients who died, but missed the other `{python} n_missed`. It also flagged `{python} n_false_alarms` patients who survived as at risk of death, so of the `{python} n_flagged` patients the model flagged, `{python} n_found` actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.
+On the held-out test set (@tbl-test), Logistic Regression achieved an accuracy of `{python} accuracy`, recall of `{python} recall` and F1-score of `{python} f1`. On the same test set, the Dummy Classifier achieved an accuracy of `{python} dummy_test_accuracy`, but a recall and F1-score of zero.As shown in @fig-confusion, the model correctly identified `{python} n_found` of the `{python} n_deaths` patients who died, but missed the other `{python} n_missed`. It also flagged `{python} n_false_alarms` patients who survived as at risk of death, so of the `{python} n_flagged` patients the model flagged, `{python} n_found` actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.
+
+
 
 # Discussion
 
-Our research question was whether we can predict if a patient with heart failure will die during the follow-up period using their clinical characteristics. Our logistic regression model did better than the baseline model, which always predicts that the patient survives. However, the model is not good enough to answer our question with confidence. On the test set, it had an accuracy of `{python} accuracy`, but this is only a little higher than the `{python} dummy_accuracy` accuracy the baseline achieved by always predicting survival. More importantly, the recall was `{python} recall`: the model correctly identified only `{python} n_found` of the `{python} n_deaths` patients who died, and missed the other `{python} n_missed`.
+Our research question was whether we can predict if a patient with heart failure will die during the follow-up period using their clinical characteristics. Our logistic regression model did better than the baseline model, which always predicts that the patient survives. However, the model is not good enough to answer our question with confidence. On the test set, it had an accuracy of `{python} accuracy`, but this is only a little higher than the `{python} dummy_test_accuracy` accuracy of the baseline on the same test set. More importantly, the recall was `{python} recall`: the model correctly identified only `{python} n_found` of the `{python} n_deaths` patients who died, and missed the other `{python} n_missed`.
 
 The training and validation scores of Logistic Regression were fairly close (@tbl-train-val), so the model does not seem to overfit much. The validation scores were also close to the test-set scores (for example, a recall of `{python} val_recall` in validation and `{python} recall` in the test set), which suggests that the model should perform in a similar way on new patients from this population. However, the recall was low even on the training data (`{python} train_recall`), so the problem is not that the model memorizes the training set, but that it is too simple, or that the clinical measurements do not separate the patients well, to identify most of the patients who died.
 

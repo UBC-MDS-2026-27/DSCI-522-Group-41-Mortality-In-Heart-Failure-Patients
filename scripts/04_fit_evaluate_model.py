@@ -177,16 +177,14 @@ def main(train_input, test_input, output_dir, seed):
 
     click.echo("Cross-validation results saved successfully.")
 
-    # Evaluate logistic regression on the test dataset
-    test_metrics = evaluate_model(
-        logistic_model,
-        X_test,
-        y_test,
-        model_name="Logistic Regression",
-    )
+    # Evaluate both models on the same test set
+    test_metrics = [
+        evaluate_model(model, X_test, y_test, model_name=name)
+        for name, model in models.items()
+    ]
 
     # Convert metrics into a DataFrame
-    test_results_df = pd.DataFrame([test_metrics])
+    test_results_df = pd.DataFrame(test_metrics)
 
     click.echo("\nFinal test-set results:")
     click.echo(test_results_df.round(3).to_string(index=False))
