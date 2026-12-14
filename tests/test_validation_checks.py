@@ -1,4 +1,3 @@
-
 import sys
 import warnings
 
@@ -17,9 +16,7 @@ from validation import (
 
 @pytest.fixture(scope="module")
 def raw():
-    return pd.read_csv(
-        "data/raw/heart_failure_clinical_records_dataset.csv"
-    )
+    return pd.read_csv("data/raw/heart_failure_clinical_records_dataset.csv")
 
 
 def assert_validation_error(df, expected):
