@@ -57,6 +57,14 @@ ssh-keygen -t ed25519
 If you skip this step, Docker creates a folder named `id_ed25519.pub` in
 place of the file and the container will not start correctly.
 
+The container also reads your Git settings from `~/.gitconfig`. Check that the
+file exists by running `ls ~/.gitconfig`. If it is not found, create it with:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
 ### 3. Download the container image
 
 From the project folder, download the image listed in `docker-compose.yml`:
@@ -93,7 +101,6 @@ The Makefile tracks file dependencies and only reruns steps when their required 
 
 The publish target renders and copies the report to docs/index.html when its dependencies need updating.
 
-To run it separately:
 From the project folder, run:
 
 ```bash
@@ -188,4 +195,4 @@ We used Claude (Anthropic) to assist with drafting and organizing the initial st
 
 The team reviewed the suggestions, made edits, and verified the final content against the actual project structure and implementation. Claude was used as a writing assistant; decisions about the project, its methodology, and its implementation were made by team members.
 
-All team members remain responsible for the accuracy and final content of this README
+All team members remain responsible for the accuracy and final content of this README.
