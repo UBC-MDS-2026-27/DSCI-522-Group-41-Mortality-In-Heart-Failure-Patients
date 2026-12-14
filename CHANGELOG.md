@@ -34,3 +34,7 @@
   Added the standard deviation across folds and discussed it.
   (Issue [#117](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-41-Mortality-In-Heart-Failure-Patients/issues/117),
   commit [a86b811](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-41-Mortality-In-Heart-Failure-Patients/commit/a86b811))
+- **Peer review (@Jiyuan-Wong, @rachelyan419):** the baseline and the model were not compared on the same data.
+  Added the Dummy Classifier to the test-set results and discussion.
+  (Issue [#115](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-41-Mortality-In-Heart-Failure-Patients/issues/115),
+  commit [8e2706b](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-41-Mortality-In-Heart-Failure-Patients/commit/8e2706b))
