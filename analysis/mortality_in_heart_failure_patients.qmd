@@ -29,11 +29,59 @@ format:
 #| include: false
 import pandas as pd
 
+# Number of patients
 raw = pd.read_csv("../data/raw/heart_failure_clinical_records_dataset.csv")
 n_patients = len(raw)
+
+# Test set metrics
+test = pd.read_csv("../results/test_evaluation_results.csv").iloc[0]
+
+accuracy = f"{test['Accuracy']:.1%}"
+recall = f"{test['Recall']:.1%}"
+f1 = f"{test['F1-score']:.2f}"
+
+# Confusion matrix: rows are actual outcomes, columns are predictions
+cm = pd.read_csv("../results/confusion_matrix.csv", index_col=0)
+
+died = cm.loc["Actual Died"]
+survived = cm.loc["Actual Survived"]
+
+n_found = int(died["Predicted Died"])
+n_missed = int(died["Predicted Survived"])
+n_false_alarms = int(survived["Predicted Died"])
+
+n_deaths = n_found + n_missed
+n_flagged = n_found + n_false_alarms
+
+# Size of the training set
+target = pd.read_csv("../results/tables/target_distribution.csv")
+n_train = int(target["count"].sum())
+
+# Cross-validation scores, one table per model
+scores = pd.read_csv("../results/train_validation_results.csv")
+logistic = scores[scores["Model"] == "Logistic Regression"].set_index("Metric")
+dummy = scores[scores["Model"] == "Dummy Classifier"].set_index("Metric")
+
+train = logistic["Train"]
+validation = logistic["Validation"]
+gap = logistic["Gap"]
+
+train_accuracy = f"{train['Accuracy']:.1%}"
+val_accuracy = f"{validation['Accuracy']:.1%}"
+accuracy_gap = f"{gap['Accuracy'] * 100:.1f}"
+
+train_recall = f"{train['Recall']:.1%}"
+val_recall = f"{validation['Recall']:.1%}"
+recall_gap = f"{gap['Recall'] * 100:.1f}"
+
+train_auc = f"{train['ROC-AUC']:.3f}"
+val_auc = f"{validation['ROC-AUC']:.3f}"
+
+val_f1 = f"{validation['F1-score']:.3f}"
+dummy_accuracy = f"{dummy.loc['Accuracy', 'Validation']:.1%}"
 ```
 
-In this project, we asked whether we can predict if a patient with heart failure will die during the follow-up period from routinely collected clinical measurements. Using the Heart Failure Clinical Records data set of `{python} n_patients` patients with advanced heart failure, we trained a logistic regression model and compared it with a baseline model that always predicts survival. On the held-out test set, our model achieved an accuracy of `73.3%`, a recall of `42.1%` and an F1-score of `0.50`, correctly identifying 8 of the 19 patients who died. Although the model performs better than the baseline, its low recall means it misses most patients who died, so it is not reliable enough to guide clinical decisions on its own. Our results are limited by the small data set, which comes from a single hospital and includes only patients with advanced disease, and by the small number of deaths in the test set. Future work could explore other models and lower classification thresholds to identify more high-risk patients.
+In this project, we asked whether we can predict if a patient with heart failure will die during the follow-up period from routinely collected clinical measurements. Using the Heart Failure Clinical Records data set of `{python} n_patients` patients with advanced heart failure, we trained a logistic regression model and compared it with a baseline model that always predicts survival. On the held-out test set, our model achieved an accuracy of `{python} accuracy`, a recall of `{python} recall` and an F1-score of `{python} f1`, correctly identifying `{python} n_found` of the `{python} n_deaths` patients who died. Although the model performs better than the baseline, its low recall means it misses most patients who died, so it is not reliable enough to guide clinical decisions on its own. Our results are limited by the small data set, which comes from a single hospital and includes only patients with advanced disease, and by the small number of deaths in the test set. Future work could explore other models and lower classification thresholds to identify more high-risk patients.
 
 # Introduction
 
@@ -122,7 +170,7 @@ We first use a Dummy Classifier as a baseline to evaluate whether our classifica
 
 ### Logistic Regression
 
-We use logistic regression as a starting point because it is a standard model for predicting binary outcomes, such as mortality, from clinical measurements. We chose a simple model because our training set has only 239 observations, and a more complex model would be more likely to overfit. 
+We use logistic regression as a starting point because it is a standard model for predicting binary outcomes, such as mortality, from clinical measurements. We chose a simple model because our training set has only `{python} n_train` observations, and a more complex model would be more likely to overfit. 
 
 Finally, we standardize all 11 predictors with StandardScaler before training the model, so that each feature has a mean of 0 and a standard deviation of 1. This is necessary because the predictors are on very different scales (for example, platelets are in the hundreds of thousands, while serum creatinine is around 1), and logistic regression is sensitive to the scale of its features. We apply the scaler to every predictor, including the binary ones, because we use a single scaler for the whole feature set. To prevent data leakage, we combine the scaler and the logistic regression in a single pipeline. During cross-validation, the scaler is fitted only on the training folds and then applied to the validation fold. In the same way, for the final evaluation, the scaler is fitted on the training set only and then applied to the test set.
 
@@ -182,7 +230,7 @@ test_results = pd.read_csv("../results/test_evaluation_results.csv")
 test_results
 ```
 
-To assess overfitting, we also compared the training and validation scores of Logistic Regression (@tbl-train-val). The mean training accuracy was 78.1% and the mean validation accuracy was 74.9%, a gap of 3.2 percentage points. For recall, the training score was 53.3% and the validation score was 44.4%, a gap of 8.9 percentage points. The ROC-AUC was 0.826 in training and 0.769 in validation. These gaps are small to moderate, so the model shows only mild overfitting. The Dummy Classifier had the same training and validation scores, as expected, because it always predicts survival.
+To assess overfitting, we also compared the training and validation scores of Logistic Regression (@tbl-train-val). The mean training accuracy was `{python} train_accuracy` and the mean validation accuracy was `{python} val_accuracy`, a gap of `{python} accuracy_gap` percentage points. For recall, the training score was `{python} train_recall` and the validation score was `{python} val_recall`, a gap of `{python} recall_gap` percentage points. The ROC-AUC was `{python} train_auc` in training and `{python} val_auc` in validation. These gaps are small to moderate, so the model shows only mild overfitting. The Dummy Classifier had the same training and validation scores, as expected, because it always predicts survival.
 
 ### Confusion Matrix
 
@@ -190,22 +238,22 @@ The confusion matrix shows the number of correct and incorrect predictions made 
 
 ![Confusion matrix of the logistic regression model on the test set](../results/confusion_matrix.png){#fig-confusion}
 
+We first compared a baseline Dummy Classifier with Logistic Regression using stratified 5-fold cross-validation on the training set (@tbl-cv). 
+Logistic Regression achieved a mean accuracy of `{python} val_accuracy`, recall of `{python} val_recall` and F1-score of `{python} val_f1`. The Dummy Classifier, which always predicts survival, achieved `{python} dummy_accuracy` accuracy but a recall and F1-score of zero, because it never identifies a death.
 
-We first compared a baseline Dummy Classifier with Logistic Regression using stratified 5-fold cross-validation on the training set (@tbl-cv). Logistic Regression achieved a mean accuracy of 74.9%, recall of 44.4% and F1-score of 0.530. The Dummy Classifier, which always predicts survival, achieved 67.8% accuracy but a recall and F1-score of zero, because it never identifies a death.
-
-On the held-out test set (@tbl-test), Logistic Regression achieved an accuracy of 73.3%, recall of 42.1% and F1-score of 0.500. As shown in @fig-confusion, the model correctly identified 8 of the 19 patients who died, but missed the other 11. It also flagged 5 patients who survived as at risk of death, so of the 13 patients the model flagged, 8 actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.
+On the held-out test set (@tbl-test), Logistic Regression achieved an accuracy of `{python} accuracy`, recall of `{python} recall` and F1-score of `{python} f1`. As shown in @fig-confusion, the model correctly identified `{python} n_found` of the `{python} n_deaths` patients who died, but missed the other `{python} n_missed`. It also flagged `{python} n_false_alarms` patients who survived as at risk of death, so of the `{python} n_flagged` patients the model flagged, `{python} n_found` actually died. These results suggest that clinical measurements carry some useful information about mortality, but the low recall shows the model misses most patients who died.
 
 # Discussion
 
-Our research question was whether we can predict if a patient with heart failure will die during the follow-up period using their clinical characteristics. Our logistic regression model did better than the baseline model, which always predicts that the patient survives. However, the model is not good enough to answer our question with confidence. On the test set, it had an accuracy of 73.3%, but this is only a little higher than the 67.8% accuracy the baseline achieved by always predicting survival. More importantly, the recall was 42.1%: the model correctly identified only 8 of the 19 patients who died, and missed the other 11.
+Our research question was whether we can predict if a patient with heart failure will die during the follow-up period using their clinical characteristics. Our logistic regression model did better than the baseline model, which always predicts that the patient survives. However, the model is not good enough to answer our question with confidence. On the test set, it had an accuracy of `{python} accuracy`, but this is only a little higher than the `{python} dummy_accuracy` accuracy the baseline achieved by always predicting survival. More importantly, the recall was `{python} recall`: the model correctly identified only `{python} n_found` of the `{python} n_deaths` patients who died, and missed the other `{python} n_missed`.
 
-The training and validation scores of Logistic Regression were fairly close (@tbl-train-val), so the model does not seem to overfit much. The validation scores were also close to the test-set scores (for example, a recall of 44.4% in validation and 42.1% in the test set), which suggests that the model should perform in a similar way on new patients from this population. However, the recall was low even on the training data (53.3%), so the problem is not that the model memorizes the training set, but that it is too simple, or that the clinical measurements do not separate the patients well, to identify most of the patients who died.
+The training and validation scores of Logistic Regression were fairly close (@tbl-train-val), so the model does not seem to overfit much. The validation scores were also close to the test-set scores (for example, a recall of `{python} val_recall` in validation and `{python} recall` in the test set), which suggests that the model should perform in a similar way on new patients from this population. However, the recall was low even on the training data (`{python} train_recall`), so the problem is not that the model memorizes the training set, but that it is too simple, or that the clinical measurements do not separate the patients well, to identify most of the patients who died.
 
 In a real clinical setting, missing a patient who later dies is much worse than flagging a patient who survives. A missed patient might not get closer follow-up or changes to their treatment in time. If our model were used to decide which patients need more attention, more than half of the patients at highest risk would be missed. Our exploratory analysis helps explain why. Patients who died were slightly older and more often had high blood pressure, but the distributions for the two groups overlapped substantially, and the death rate was almost the same for men and women. This means no single measurement clearly separated patients who died from those who survived, which made the prediction difficult.
 
 We expected the model to perform better, because previous studies with this data set found that serum creatinine and ejection fraction can predict survival well [@chicco2020] and identified several significant risk factors [@ahmad2017]. The low recall suggests that a simple logistic regression with the default settings is not enough to capture these relationships, or that our test set was too small to show the model's real performance.
 
-Our analysis has several limitations. The data set is small (`{python} n_patients` patients) and comes from a single hospital in Pakistan, and all patients had advanced heart failure (NYHA class III or IV), so our results may not apply to patients with milder disease or to other populations. Our test set had only 19 deaths, so our recall estimate could change a lot with a different split. We used the default classification threshold of 0.5, which is not ideal when missing a death is more costly than a false alarm. We kept the extreme values of creatinine phosphokinase and platelets because they may be real measurements, but they could affect the model. Finally, our model shows associations, not causes: for example, it cannot tell us that high blood pressure causes death.
+Our analysis has several limitations. The data set is small (`{python} n_patients` patients) and comes from a single hospital in Pakistan, and all patients had advanced heart failure (NYHA class III or IV), so our results may not apply to patients with milder disease or to other populations. Our test set had only `{python} n_deaths` deaths, so our recall estimate could change a lot with a different split. We used the default classification threshold of 0.5, which is not ideal when missing a death is more costly than a false alarm. We kept the extreme values of creatinine phosphokinase and platelets because they may be real measurements, but they could affect the model. Finally, our model shows associations, not causes: for example, it cannot tell us that high blood pressure causes death.
 
 Because of the low recall, our model should not be used on its own to make decisions about patient care. At most, it could support clinicians as one extra piece of information, together with their own judgement. A better model could help hospitals decide which patients need closer follow-up and earlier treatment, which matters because treatment that follows clinical guidelines can extend life but takes months to show its full benefit [@cardiacbc].
 
